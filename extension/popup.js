@@ -3,12 +3,12 @@ const $ = id => document.getElementById(id);
 async function load() {
   const s = {...C.defaults,...(await chrome.storage.local.get('settings')).settings};
   for (const k of ['enabled','deepCheck']) $(k).checked=s[k];
-  $('mode').value=s.mode;
+  for (const k of ['mode','homeMode']) $(k).value=s[k];
   for (const k of ['blocked','allowed']) $(k).value=s[k].join('\n');
 }
 $('save').addEventListener('click',async()=>{
   try {
-    const s={enabled:$('enabled').checked, deepCheck:$('deepCheck').checked,mode:$('mode').value};
+    const s={enabled:$('enabled').checked, deepCheck:$('deepCheck').checked,mode:$('mode').value,homeMode:$('homeMode').value};
     for (const k of ['blocked','allowed']) {
       const lines=$(k).value.split('\n').map(x=>x.trim()).filter(Boolean);
       if (lines.length>500) throw new Error('Please keep each list below 500 channels.');

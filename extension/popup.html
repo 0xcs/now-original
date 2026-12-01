@@ -3,7 +3,8 @@
 <link rel="stylesheet" href="popup.css">
 <body><header><span class="eyebrow">YOUR FEED. YOUR CALL.</span><h1>Now Original<span>↘</span></h1><p>Less synthetic. More intentional.</p></header>
 <main><label class="switch"><span>Filter YouTube disclosures</span><input id="enabled" type="checkbox"></label>
-<label for="mode">When a disclosure is found</label><select id="mode"><option value="cover">Cover cards & pause playback</option><option value="badge">Show a notice only</option></select>
+<label for="homeMode">Detected videos on YouTube home</label><select id="homeMode"><option value="hide">Hide completely</option><option value="cover">Cover with a notice</option><option value="badge">Show a notice only</option></select>
+<label for="mode">Opened videos &amp; other feeds</label><select id="mode"><option value="cover">Cover cards & pause playback</option><option value="badge">Show a notice only</option></select>
 <label class="switch"><span>Check beyond the thumbnail</span><input id="deepCheck" type="checkbox"></label>
 <p class="hint">Optional: fetch visible videos’ pages from YouTube without account cookies. No audio uploads. May miss labels shown only in your session.</p>
 <details><summary>Channel rules · always free</summary><p class="hint">One @handle or UC channel ID per line. Allow rules win.</p><label for="blocked">Block channels</label><textarea id="blocked" rows="3" placeholder="@channelhandle"></textarea><label for="allowed">Always allow</label><textarea id="allowed" rows="3" placeholder="@favoritecreator"></textarea></details>

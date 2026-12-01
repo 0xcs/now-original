@@ -2,7 +2,7 @@
 
 Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
-## Try v0.2.5 in Chromium-based browsers
+## Try v0.2.6 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.
@@ -14,7 +14,7 @@ The prepared build includes the model and runtime, about 63 MB unpacked. Source 
 
 ## Behavior and limits
 
-Watches added cards, edited text/accessibility labels, recycled video links and YouTube navigation. Covers disclosed videos with a reason and reveal control, or shows a notice only. Can pause disclosed watch videos. Exact channel allow rules take precedence over block rules. Optional anonymous public-page requests run one at a time; missing disclosures expire after five minutes and positives after 24 hours.
+Watches added cards, edited text/accessibility labels, recycled video links and YouTube navigation. Hides detected videos completely on the home page by default, without replacement notices. The popup can switch home filtering to a cover or notice. Opened videos retain the centered Watch anyway control and pause by default; other feeds retain covers or notices. Exact channel allow rules take precedence over block rules. Optional anonymous public-page requests run one at a time; missing disclosures expire after five minutes and positives after 24 hours.
 
 Voice analysis captures twelve seconds of the selected tab's audio only when requested, including other sounds in that tab. No microphone or audio uploads. A bundled English model runs locally, then capture and audio buffers are released. Voice predictions show a separate experimental warning and never automatically block videos or blacklist creators.
 
@@ -22,7 +22,7 @@ No disclosure does not establish human authorship. YouTube markup/account experi
 
 The reported U7946HEEC4U label remains unresolved; it was not reproduced in inspected pages. The user-confirmed delayed AICS handling of -BG4oFL-rOw is recorded separately, not independently timed. Neither example is hardcoded.
 
-26 automated tests pass. Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization and real narration need user testing. Generated signals do not measure accuracy.
+33 automated tests pass. Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization and real narration need user testing. Generated signals do not measure accuracy.
 
 ## Development
 

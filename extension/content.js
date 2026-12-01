@@ -75,7 +75,7 @@
     }));
     return host;
   }
-  function clearCard(card, state) { card.classList.remove('sloplatch-covered'); state?.panel?.remove(); if (state) state.panel = null; }
+  function clearCard(card, state) { card.classList.remove('sloplatch-covered','sloplatch-hidden'); state?.panel?.remove(); if (state) state.panel = null; }
   function applyCard(card) {
     const parent = card.parentElement?.closest(cards);
     if (parent && new Set([...parent.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size <= 1) return;
@@ -89,12 +89,16 @@
     const live = ownEvidence(card); if (live) confirmed(id,live);
     const channels = channelsOf(card);
     const reason = C.decide(settings,channels,live || cachedReason(id));
-    const signature = JSON.stringify([reason,settings.mode,channels,revealed.has(id)]);
+    const mode = location.pathname === '/' ? settings.homeMode : settings.mode;
+    const signature = JSON.stringify([reason,mode,channels,revealed.has(id)]);
     if (state.signature !== signature || (state.panel && !state.panel.isConnected)) {
       clearCard(card,state); state.signature = signature;
       if (reason && !revealed.has(id)) {
-        state.panel = panel(id,reason,channels); card.append(state.panel);
-        card.classList.toggle('sloplatch-covered',settings.mode === 'cover');
+        if (mode === 'hide') card.classList.add('sloplatch-hidden');
+        else {
+          state.panel = panel(id,reason,channels); card.append(state.panel);
+          card.classList.toggle('sloplatch-covered',mode === 'cover');
+        }
       }
     }
     if (visible.has(card) && !reason && !revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) request(id);

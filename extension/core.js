@@ -1,6 +1,6 @@
 /* Shared, dependency-free detection. No title/description keyword guessing. */
 (() => {
-  const defaults = {enabled: true, mode: 'cover', deepCheck: false, blocked: [], allowed: []};
+  const defaults = {enabled: true, mode: 'cover', homeMode: 'hide', deepCheck: false, blocked: [], allowed: []};
   const labels = /^(?:AI:\s*)?(?:Content was made with AI|Made with AI|Altered or synthetic content|Sounds or visuals were altered or fully generated|AI generated or altered|Mit KI erstellt|Veränderte oder synthetische Inhalte|Creado con IA|Hecho con IA|Contenido alterado o sintético|Créé avec l’IA|Créé avec l'IA|Contenu modifié ou synthétique|Criado com IA|Conteúdo alterado ou sintético)[.!]?$/i;
   const normalize = s => String(s ?? '').replace(/\s+/g, ' ').trim();
   function videoId(href) {

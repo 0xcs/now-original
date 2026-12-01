@@ -49,7 +49,7 @@ test('negative cache expires quickly; no human classification',()=>{
   assert.equal(C.fresh({status:'unknown',checkedAt:1000},61001),false);
 });
 const core=fs.readFileSync('extension/core.js','utf8'), content=fs.readFileSync('extension/content.js','utf8');
-async function harness(html,url='https://www.youtube.com/') {
+async function harness(html,url='https://www.youtube.com/results?search_query=test') {
   const dom=new JSDOM(html,{url,runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window, store={settings:{...C.defaults}}, listeners=[];
   w.IntersectionObserver=class {observe(){} unobserve(){} disconnect(){}};
@@ -96,4 +96,36 @@ for (const tag of ['ytd-reel-video-renderer-cow','ytd-reel-video-renderer']) tes
 test('new Shorts does not borrow disclosures from prefetched reels',async()=>{
   const {dom,w}=await harness(`<ytd-shorts><div id="shorts-inner-container"><ytd-reel-video-renderer-cow><div id="player-container"><div id="shorts-player"><video></video></div></div></ytd-reel-video-renderer-cow><ytd-reel-video-renderer-cow><button aria-label="AI: Content was made with AI"></button></ytd-reel-video-renderer-cow><div id="experiment-overlay"><span>No disclosure</span></div></div></ytd-shorts>`,`https://www.youtube.com/shorts/${id}`);
   try{assert.equal(w.document.querySelector('#player-container [data-sloplatch-ui]'),null);}finally{dom.window.close();}
+});
+
+test('home hides detected cards without placeholders and restores recycled cards',async()=>{
+ const {dom,w}=await harness(`<style>${fs.readFileSync('extension/content.css','utf8')}</style><ytd-rich-item-renderer><a href="/watch?v=${id}">AI</a><yt-badge-shape>Made with AI</yt-badge-shape></ytd-rich-item-renderer><ytd-rich-item-renderer><a href="/watch?v=${other}">Other</a></ytd-rich-item-renderer>`,'https://www.youtube.com/');
+ try {
+  const [card,otherCard]=w.document.querySelectorAll('ytd-rich-item-renderer');
+  assert.equal(w.getComputedStyle(card).display,'none');assert.equal(card.querySelector('[data-sloplatch-ui]'),null);assert.notEqual(w.getComputedStyle(otherCard).display,'none');
+  card.querySelector('a').href=`/watch?v=${other}`;card.querySelector('yt-badge-shape').remove();await wait();assert.notEqual(w.getComputedStyle(card).display,'none');
+ }finally{dom.window.close();}
+});
+
+test('home setting restores cards, respects allow rules, and follows SPA navigation',async()=>{
+ const {dom,w,store}=await harness(`<ytd-rich-item-renderer><a href="/watch?v=${id}">AI</a><a href="/@creator">Creator</a><yt-badge-shape>Made with AI</yt-badge-shape></ytd-rich-item-renderer>`,'https://www.youtube.com/');
+ try {
+  const card=w.document.querySelector('ytd-rich-item-renderer');assert.ok(card.classList.contains('sloplatch-hidden'));
+  await w.chrome.storage.local.set({settings:{...store.settings,homeMode:'cover'}});await wait();assert.ok(card.classList.contains('sloplatch-covered'));assert.equal(card.classList.contains('sloplatch-hidden'),false);
+  await w.chrome.storage.local.set({settings:{...store.settings,homeMode:'hide',allowed:['@creator']}});await wait();assert.equal(card.classList.contains('sloplatch-hidden'),false);
+  await w.chrome.storage.local.set({settings:{...store.settings,allowed:[]}});await wait();assert.ok(card.classList.contains('sloplatch-hidden'));
+  w.history.pushState({},'', '/results?search_query=test');w.document.dispatchEvent(new w.Event('yt-navigate-finish'));await wait();assert.equal(card.classList.contains('sloplatch-hidden'),false);assert.ok(card.classList.contains('sloplatch-covered'));
+  w.history.pushState({},'', '/');w.document.dispatchEvent(new w.Event('yt-navigate-finish'));await wait();assert.ok(card.classList.contains('sloplatch-hidden'));
+  await w.chrome.storage.local.set({settings:{...store.settings,enabled:false}});await wait();assert.equal(card.classList.contains('sloplatch-hidden'),false);
+ }finally{dom.window.close();}
+});
+
+test('direct watch retains Watch anyway with default home hiding',async()=>{
+ const {dom,w}=await harness(`<ytd-watch-flexy video-id="${id}"><div id="player"><div id="movie_player"><video></video></div></div><ytd-watch-metadata></ytd-watch-metadata></ytd-watch-flexy>`,`https://www.youtube.com/watch?v=${id}`);
+ try {
+  let paused=0,played=0;const video=w.document.querySelector('video');video.pause=()=>paused++;video.play=async()=>played++;
+  w.document.querySelector('ytd-watch-metadata').innerHTML='<yt-badge-shape>Made with AI</yt-badge-shape>';await wait();
+  const panel=w.document.querySelector('#player > [data-sloplatch-ui]');assert.ok(panel);assert.ok(paused>0);assert.equal(w.document.querySelector('.sloplatch-hidden'),null);
+  const button=panel.shadowRoot.querySelector('button');assert.equal(button.textContent,'Watch anyway');button.click();await wait();assert.equal(panel.isConnected,false);assert.equal(played,1);
+ }finally{dom.window.close();}
 });
