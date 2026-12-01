@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Now Original — YouTube disclosure filter",
-  "version": "0.2.4",
+  "name": "Now Original — AI Video Blocker for YouTube",
+  "version": "0.2.5",
   "minimum_chrome_version": "116",
-  "description": "Catch YouTube AI disclosures, filter with an explanation, and control your channel rules. Experimental preview.",
+  "description": "Block AI-labeled YouTube videos and Shorts. Free, private, with optional on-device voice analysis.",
   "permissions": [
     "storage",
     "activeTab",

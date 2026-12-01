@@ -1,6 +1,6 @@
 # Now Original
 
-Free, open-source YouTube disclosure filtering and experimental local voice analysis for Brave, Chrome and Edge.
+Free, open-source AI video blocker for YouTube on Brave, Chrome and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
 ## Try v0.2.3 in Brave
 

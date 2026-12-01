@@ -1,13 +1,14 @@
 # Chrome Web Store listing draft
 
-Name: Now Original — YouTube disclosure filter
+Name: Now Original — AI Video Blocker for YouTube
+Summary: Block AI-labeled YouTube videos and Shorts. Free, private, with optional on-device voice analysis.
 Category: Tools
 Language: English
 Price: Free
 
 ## Description
 
-Take control of AI-labeled videos on YouTube.
+Block AI-labeled YouTube videos and Shorts with Now Original, a free, private AI video blocker.
 
 Now Original reads YouTube's own AI disclosures and lets you cover labeled videos, show a notice, or continue watching. Watch and Shorts pages show an explanation with Watch anyway and YouTube home controls. Allow favorite channels or block channels you choose.
 
@@ -30,8 +31,8 @@ Help users control AI-disclosed YouTube videos, with an optional local voice-ana
 - youtube.com host access: inspect disclosure UI, show reversible blocking controls and optionally fetch public watch-page metadata without account cookies.
 - WebAssembly: bundled ONNX Runtime executes the bundled model locally. No remote executable code or runtime model download.
 
-Privacy-policy document: PRIVACY.md in the public repository (set the actual URL after repository creation).
-Support destination: the new repository's Issues page (set after repository creation).
+Privacy-policy URL: https://raw.githubusercontent.com/0xcs/now-original/main/PRIVACY.md
+Support URL: https://github.com/0xcs/now-original/issues
 
 ## Reviewer instructions
 
