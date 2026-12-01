@@ -22,7 +22,7 @@ export async function publishStore({env=process.env,fetcher=fetch,read=fs.readFi
  const plan=publicationPlan(status,version);if(plan!=='upload'){log(`Version ${version}: ${plan}; no changes made.`);return plan;}
  const upload=await request(`https://chromewebstore.googleapis.com/upload/v2/${name}:upload`,{method:'POST',headers:{'Content-Type':'application/zip'},body:read(`dist/now-original-${version}.zip`)});let state=upload.uploadState;
  for(let i=0;state==='IN_PROGRESS'&&i<60;i++){await sleep(5000);state=(await request(base+':fetchStatus')).lastAsyncUploadState;}
- if(state!=='SUCCESS')throw Error(`Upload did not succeed: ${state}`);
+ if(state!=='SUCCEEDED')throw Error(`Upload did not succeed: ${state}`);
  await request(base+':publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({publishType:'DEFAULT_PUBLISH',blockOnWarnings:true})});
  log(`Submitted ${version} for Chrome Web Store review. Google approval is still required.`);return 'submitted';
 }
