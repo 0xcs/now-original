@@ -1,0 +1,8 @@
+.research/
+node_modules/
+dist/
+*.log
+extension/vendor/
+extension/models/*.onnx
+test-results/
+playwright-report/

@@ -1,0 +1,4 @@
+.sloplatch-covered > :not([data-sloplatch-ui]) { display: none !important; }
+.sloplatch-panel { position: relative; z-index: 2; width: 100%; margin: 6px 0; }
+
+:has(> [data-sloplatch-ui][data-watch-cover]) { position: relative !important; }

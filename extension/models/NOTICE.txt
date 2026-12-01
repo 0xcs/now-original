@@ -1,0 +1,9 @@
+Now Original bundles Tamarillo/voice-deepfake-guard-tiny-en.
+Publisher: Tamarillo. License declared by upstream: Apache-2.0 (see LICENSE.txt).
+Source: https://huggingface.co/Tamarillo/voice-deepfake-guard-tiny-en
+Revision: fee436a2d9eeac932364fd7a3d46ac1709db934c
+Artifact: onnx/model_quantized.onnx (unchanged, renamed voice-tiny.onnx)
+SHA256: a351401186c99be405c9570239dae219bcbffd2003c504e589e58d907aa4468e
+English synthetic-voice model; not proof of authorship or video quality.
+Runtime: ONNX Runtime Web 1.23.2, Microsoft Corporation, MIT.
+Runtime license and upstream third-party notices are in ../vendor/.
