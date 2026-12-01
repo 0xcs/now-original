@@ -1,23 +1,38 @@
-# Store publishing plan
+# Chrome Web Store publishing
 
-Create the GitHub repository after voice-model validation, as requested. No remote or store publication has been configured yet.
+Release builds relevant changes on main, runs tests and bundled browser inference, and packages the extension before submitting a new manifest version for Google review. Documentation-only commits do not trigger releases.
 
-1. Create the first item manually in the Chrome Web Store Developer Dashboard. Prepare the listing, icons/screenshots, privacy policy and permission explanations, and complete developer-account requirements.
-2. Enable Chrome Web Store API v2 and configure authorized publisher authentication. V2 supports service accounts. Store credentials in GitHub secrets, never extension files; use repository variables for publisher/item IDs.
-3. On a version bump merged to main, run npm ci, regression checks, vendor the pinned model/runtime, verify hashes/licenses, run browser integration checks, and ZIP extension/ with manifest.json at ZIP root.
-4. Upload through the v2 upload endpoint, check upload status, then call publish. Serialize releases to avoid competing submissions. A failed test, upload or validation must stop publishing.
-5. Publishing submits the update for Google review; a push to main is not immediate availability. The store version must increase for each update. No-op documentation commits should not submit a release.
+## Authentication
 
-Official references:
-- https://developer.chrome.com/docs/webstore/api
-- https://developer.chrome.com/docs/webstore/using-api
+GitHub obtains a short-lived Google access token through Workload Identity Federation. No service-account key, OAuth client secret, or refresh token is stored in GitHub or the extension.
 
-This is a setup plan, not an enabled deployment workflow. Connect the actual publisher/item and credentials after the first listing exists and the model passes validation.
+- Project: now-original (618408526620).
+- Pool/provider: github / github-actions.
+- Service account: chrome-store-publisher@now-original.iam.gserviceaccount.com.
+- Mappings: google.subject=assertion.sub and attribute.repository=assertion.repository.
+- Provider condition requires owner ID 100878641, repository 0xcs/now-original, ref refs/heads/main, and workflow 0xcs/now-original/.github/workflows/release.yml@refs/heads/main.
+- The repository principal has Workload Identity User on the service account. The service account has no project roles or keys and is linked to the Chrome Web Store publisher.
 
-## Prepared automation
+Repository Actions variables:
 
-The Release workflow builds on main when extension/manifest.json changes, and can be run manually. Tests and bundled browser inference must pass before packaging. Artifact upload works without store credentials. Store submission is disabled until repository variable CWS_PUBLISH_ENABLED=true is set.
+| Variable | Value |
+| --- | --- |
+| CWS_WORKLOAD_IDENTITY_PROVIDER | projects/618408526620/locations/global/workloadIdentityPools/github/providers/github-actions |
+| CWS_SERVICE_ACCOUNT | chrome-store-publisher@now-original.iam.gserviceaccount.com |
+| CWS_PUBLISHER_ID | d6c3f4de-e2ad-4393-907f-33a4f96817cc |
+| CWS_ITEM_ID | gfnodaenjcpfjnkpeehpggcdnocdamih |
+| CWS_PUBLISH_ENABLED | true to submit; false or absent to build only |
 
-After the first store item exists, set repository variables CWS_PUBLISHER_ID and CWS_ITEM_ID. Configure GitHub secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET and CWS_REFRESH_TOKEN using the publisher's OAuth credentials with the chromewebstore scope. Never paste secrets into chat or commit them. The script uploads through API v2, polls upload completion, then submits for review. It skips a version already published/submitted. This authenticated path has not been run yet.
+## Releasing
 
-Unpacked installs do not update from GitHub or the store. Reload reads the originally selected local directory. Use one stable source folder during development. Once the store version is approved, install it from its listing and disable/remove the unpacked copy to avoid duplicate filters; settings are not automatically shared between their extension IDs.
+Increase the version in extension/manifest.json, commit the release changes, and merge or push to main. Tests, browser checks, and packaging must pass before authentication and submission. Releases are serialized; existing reviews are never cancelled automatically.
+
+A version already published or pending review is a no-op. A different pending, staged, or rejected submission stops before upload. Resolve that submission in the Developer Dashboard and rerun Release. Failed uploads never proceed to publish, and store warnings stop submission.
+
+To check authentication without uploading or publishing, run Release manually on main with status_only checked. The build still runs, followed by one authenticated status request. API errors omit response bodies and credentials from logs.
+
+The first store item must be uploaded manually, but automation can be configured while review is pending. This setup adds no runtime server to the extension. Google approval is still required for updates.
+
+Unpacked installs do not update from GitHub or the store. Reload reads the originally selected local directory. Use one stable folder during development. After store approval, install from the listing and disable/remove the unpacked copy to avoid duplicate filters. Settings are not automatically shared between their extension IDs.
+
+Official references: [Chrome Web Store API](https://developer.chrome.com/docs/webstore/api), [service accounts](https://developer.chrome.com/docs/webstore/service-accounts), [GitHub Google authentication](https://github.com/google-github-actions/auth).

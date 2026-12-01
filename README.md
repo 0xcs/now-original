@@ -32,7 +32,7 @@ Run `npm ci`, `npm run vendor`, `npm test`, `npm run check`. For browser integra
 
 All features remain free. No account, telemetry or donation-dependent accuracy. Optional tips: [Support Now Original](https://ko-fi.com/0xcs).
 
-GitHub and store publication are being prepared; see [publishing setup](docs/store-publishing.md). See [research](docs/research.md), [voice details](docs/voice-detection.md), [validation](docs/validation.md), and [privacy](PRIVACY.md). The new name has not undergone trademark clearance.
+The Release workflow builds main and supports automatic Chrome Web Store submission using short-lived GitHub identity; see [publishing setup](docs/store-publishing.md). Store updates still require Google review. See [research](docs/research.md), [voice details](docs/voice-detection.md), [validation](docs/validation.md), and [privacy](PRIVACY.md). The new name has not undergone trademark clearance.
 
 
 ## v0.2.1 Shorts fix
