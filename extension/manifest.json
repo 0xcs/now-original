@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Now Original — YouTube disclosure filter",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "minimum_chrome_version": "116",
   "description": "Catch YouTube AI disclosures, filter with an explanation, and control your channel rules. Experimental preview.",
   "permissions": [
