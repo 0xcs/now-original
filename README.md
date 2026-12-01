@@ -1,10 +1,10 @@
 # Now Original
 
-Free, open-source AI video blocker for YouTube on Brave, Chrome and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
+Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
-## Try v0.2.3 in Brave
+## Try v0.2.5 in Chromium-based browsers
 
-1. Open `brave://extensions`, enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
+1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.
 3. Open Now Original from the extensions menu. Disclosure filtering is automatic; public-page checks and channel rules are optional.
 4. Play clear English narration at **1× speed**, after ads. Scroll to **Local voice check** and click **Check this video's voice**.
