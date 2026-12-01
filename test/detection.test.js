@@ -32,7 +32,7 @@ test('validates IDs and origins',()=>{
 });
 const page=(data,video=id)=>`<script>var ytInitialPlayerResponse = ${JSON.stringify({videoDetails:{videoId:video},playabilityStatus:{status:'OK'}})};</script><script>var ytInitialData = ${JSON.stringify(data)};</script>`;
 test('reads scoped metadata without executing script',()=>{
-  const html=page({engagementPanels:[{howThisWasMadeSectionViewModel:{bodyHeader:{content:'Made with AI'}}}]});
+  const html=page({engagementPanels:[{engagementPanelSectionListRenderer:{content:{structuredDescriptionContentRenderer:{items:[{howThisWasMadeSectionViewModel:{bodyHeader:{content:'Made with AI'}}}]}}}}]});
   assert.equal(C.parseWatch(html,id).status,'disclosed');
   assert.equal(C.parseWatch(html,other).status,'unknown');
 });
@@ -128,4 +128,12 @@ test('direct watch retains Watch anyway with default home hiding',async()=>{
   const panel=w.document.querySelector('#player > [data-sloplatch-ui]');assert.ok(panel);assert.ok(paused>0);assert.equal(w.document.querySelector('.sloplatch-hidden'),null);
   const button=panel.shadowRoot.querySelector('button');assert.equal(button.textContent,'Watch anyway');button.click();await wait();assert.equal(panel.isConnected,false);assert.equal(played,1);
  }finally{dom.window.close();}
+});
+
+test('metadata ignores prefetched disclosures and help links without current-video heading',()=>{
+ const section={howThisWasMadeSectionViewModel:{bodyHeader:{content:'Made with AI'}}};
+ for(const data of [{frameworkUpdates:{entityBatchUpdate:{mutations:[section]}}},{onResponseReceivedEndpoints:[section]},{engagementPanels:[{engagementPanelSectionListRenderer:{content:{structuredDescriptionContentRenderer:{items:[{howThisWasMadeSectionViewModel:{bodyHeader:{content:'Captured with a camera'},helpUrl:'https://support.google.com/youtube/answer/15447836'}}]}}}}]}])assert.equal(C.parseWatch(page(data),id).status,'not-detected');
+ const old={status:'disclosed',reason:'YouTube disclosure in video metadata',checkedAt:Date.now()};
+ assert.equal(C.fresh(old),false);assert.equal(C.fresh({...old,metadataRevision:2}),true);
+ assert.equal(C.fresh({...old,reason:'YouTube AI badge'}),true);
 });

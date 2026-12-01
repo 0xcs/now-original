@@ -2,7 +2,7 @@
 
 Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
-## Try v0.2.6 in Chromium-based browsers
+## Try v0.2.7 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.
@@ -22,7 +22,7 @@ No disclosure does not establish human authorship. YouTube markup/account experi
 
 The reported U7946HEEC4U label remains unresolved; it was not reproduced in inspected pages. The user-confirmed delayed AICS handling of -BG4oFL-rOw is recorded separately, not independently timed. Neither example is hardcoded.
 
-33 automated tests pass. Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization and real narration need user testing. Generated signals do not measure accuracy.
+34 automated tests pass. Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization and real narration need user testing. Generated signals do not measure accuracy.
 
 ## Development
 

@@ -55,7 +55,7 @@
     return evidence || null;
   }
   function ttl(status) { return status === 'disclosed' ? 24 * 3600_000 : status === 'not-detected' ? 5 * 60_000 : 60_000; }
-  function fresh(entry, now = Date.now()) { return !!entry && now >= entry.checkedAt && now - entry.checkedAt < ttl(entry.status); }
+  function fresh(entry, now = Date.now()) { return !!entry && (entry.reason !== 'YouTube disclosure in video metadata' || entry.metadataRevision === 2) && now >= entry.checkedAt && now - entry.checkedAt < ttl(entry.status); }
   // Extract JSON without evaluating any website JavaScript.
   function extract(html, name) {
     const match = new RegExp('(?:var\\s+)?' + name + '\\s*=\\s*(\\{)').exec(html);
@@ -72,22 +72,16 @@
     return null;
   }
   function structuredEvidence(data) {
-    // Only official disclosure sections, never related-video titles or creator descriptions.
-    const stack = [data]; let remaining = 50000;
-    while (stack.length && remaining-- > 0) {
-      const node = stack.pop();
-      if (!node || typeof node !== 'object') continue;
-      const section = node.howThisWasMadeSectionViewModel;
-      if (section) {
-        const values = [section]; let budget = 1000;
-        while (values.length && budget-- > 0) {
-          const v = values.pop();
-          if (typeof v === 'string' && (labels.test(normalize(v)) || helpLink(v))) return true;
-          if (v && typeof v === 'object') values.push(...Object.values(v));
-        }
-      }
-      for (const [key,v] of Object.entries(node)) {
-        if (!/secondaryResults|compactVideoRenderer|videoRenderer|lockupViewModel|comments/i.test(key) && v && typeof v === 'object') stack.push(v);
+    // Only the current video's structured description. Other page branches can
+    // contain prefetched videos, recommendation entities, or UI templates.
+    const panels = Array.isArray(data?.engagementPanels) ? data.engagementPanels : [];
+    for (const panel of panels) {
+      const items = panel?.engagementPanelSectionListRenderer?.content?.structuredDescriptionContentRenderer?.items;
+      if (!Array.isArray(items)) continue;
+      for (const item of items) {
+        const section = item?.howThisWasMadeSectionViewModel;
+        // Require an actual disclosure heading, not a help URL or hidden text.
+        if (labels.test(normalize(section?.bodyHeader?.content))) return true;
       }
     }
     return false;
@@ -96,7 +90,7 @@
     const player = extract(html, 'ytInitialPlayerResponse');
     const data = extract(html, 'ytInitialData');
     if (!data || player?.videoDetails?.videoId !== expectedId || player?.playabilityStatus?.status !== 'OK') return {status: 'unknown', reason:'Page unavailable or unsupported'};
-    return structuredEvidence(data) ? {status:'disclosed', reason:'YouTube disclosure in video metadata'} : {status:'not-detected', reason:'No disclosure found; not proof of human content'};
+    return structuredEvidence(data) ? {status:'disclosed', reason:'YouTube disclosure in video metadata', metadataRevision:2} : {status:'not-detected', reason:'No disclosure found; not proof of human content'};
   }
   globalThis.SlopLatch = {defaults, labels, normalize, videoId, channel, domEvidence, decide, ttl, fresh, extract, structuredEvidence, parseWatch};
 })();
