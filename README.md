@@ -2,7 +2,7 @@
 
 Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
-## Try v0.2.8 in Chromium-based browsers
+## Try v0.2.9 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.

@@ -61,11 +61,11 @@
     const host = document.createElement('div'); host.dataset.sloplatchUi = 'true'; host.className = 'sloplatch-panel';
     const shadow = host.attachShadow({mode:'open'});
     const style = document.createElement('style');
-    style.textContent = ':host{display:block;font:14px/1.5 system-ui;color:#f1f5ef;background:#15231e;border:1px solid #476454;border-radius:12px;padding:16px;box-sizing:border-box}strong{display:block;color:#b8f28a;letter-spacing:.04em}p{margin:8px 0}button{font:inherit;border:1px solid #597064;background:#23382e;color:#fff;border-radius:7px;padding:6px 10px;margin:4px 8px 0 0;cursor:pointer}button:focus-visible{outline:2px solid #b8f28a}';
+    style.textContent = ':host{display:block;font:13px/1.55 "Segoe UI",system-ui,sans-serif;color:#eeefe5;background:#1c201a;border:1px solid #4c5641;border-left:3px solid #d4ed9a;border-radius:10px;padding:18px;box-sizing:border-box}strong{display:block;color:#d4ed9a;font-size:11px;letter-spacing:.08em;text-transform:uppercase}p{margin:9px 0 14px;color:#dadfd0}button{font:600 12px "Segoe UI",system-ui;border:1px solid #556149;background:transparent;color:#e5e9de;border-radius:7px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;transition:background .15s}button:first-of-type{background:#d4ed9a;border-color:#d4ed9a;color:#25301e}button:hover{background:#35402d}button:first-of-type:hover{background:#e0f6b0}button:focus-visible{outline:2px solid #efffc9;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none}}';
     const title = document.createElement('strong'); title.textContent = 'Now Original';
     const p = document.createElement('p'); p.textContent = watch && reason !== 'Your channel block rule' ? 'YouTube labels this as AI content. Watch anyway?' : reason;
     const body = document.createElement('div'); body.className = 'message';
-    if (watch) style.textContent += '.message{max-width:420px;text-align:center;margin:auto}p{font-size:20px;line-height:1.4;margin:16px 0}button{padding:10px 16px}';
+    if (watch) style.textContent += '.message{max-width:460px;text-align:center;margin:auto;padding:28px 18px}strong{font-size:11px;letter-spacing:.16em}p{font-size:clamp(18px,3vw,28px);font-weight:500;letter-spacing:-.5px;line-height:1.3;margin:22px 0}button{padding:12px 18px;font-size:13px}';
     shadow.append(style,body);
     body.append(title,p,button(watch ? 'Watch anyway' : 'Show this video', () => {revealed.add(id); host.remove(); schedule(); if (watch) { const video = (location.pathname.startsWith('/shorts/') ? shortsSurface()?.root : document.querySelector('ytd-watch-flexy'))?.querySelector('video'); void video?.play()?.catch(()=>{}); }}));
     if (watch) body.append(button('YouTube home', () => {location.href='https://www.youtube.com/';}));
@@ -129,8 +129,8 @@
     const cover = settings.mode === 'cover';
     watchHost.toggleAttribute('data-watch-cover', cover);
     watchHost.style.cssText = cover
-      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#15231e!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
-      : 'position:relative;z-index:1000;background:#15231e!important;padding:20px!important;';
+      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#1c201a!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
+      : 'position:relative;z-index:1000;background:#1c201a!important;padding:20px!important;';
     if (settings.mode === 'cover') root.querySelector('video')?.pause();
   }
   function scan() {
