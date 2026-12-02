@@ -137,3 +137,14 @@ test('metadata ignores prefetched disclosures and help links without current-vid
  assert.equal(C.fresh(old),false);assert.equal(C.fresh({...old,metadataRevision:2}),true);
  assert.equal(C.fresh({...old,reason:'YouTube AI badge'}),true);
 });
+
+test('recycled sidebar card removes old warning while thumbnail and title links disagree',async()=>{
+ const {dom,w}=await harness(`<ytd-compact-video-renderer><a id="thumbnail" href="/watch?v=${id}">Old</a><a id="video-title" href="/watch?v=${id}">Old</a></ytd-compact-video-renderer>`,`https://www.youtube.com/watch?v=${other}`);
+ try {
+  await w.chrome.storage.local.set({[`video:${id}`]:{status:'disclosed',reason:'YouTube disclosure in video metadata',metadataRevision:2,checkedAt:Date.now()}});await wait();
+  const card=w.document.querySelector('ytd-compact-video-renderer');assert.ok(card.querySelector('[data-sloplatch-ui]'));
+  card.querySelector('#video-title').href='/watch?v=-vcLAuqQlFs';card.querySelector('#video-title').textContent='Brian Recruits Roman';await wait();
+  assert.equal(card.querySelector('[data-sloplatch-ui]'),null);assert.equal(card.classList.contains('sloplatch-covered'),false);
+  card.querySelector('#thumbnail').href='/watch?v=-vcLAuqQlFs';await wait();assert.equal(card.querySelector('[data-sloplatch-ui]'),null);
+ }finally{dom.window.close();}
+});

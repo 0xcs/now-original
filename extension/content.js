@@ -78,8 +78,12 @@
   function clearCard(card, state) { card.classList.remove('sloplatch-covered','sloplatch-hidden'); state?.panel?.remove(); if (state) state.panel = null; }
   function applyCard(card) {
     const parent = card.parentElement?.closest(cards);
-    if (parent && new Set([...parent.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size <= 1) return;
-    if (new Set([...card.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size > 1) return;
+    if ((parent && new Set([...parent.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size <= 1) ||
+        new Set([...card.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size > 1) {
+      // YouTube updates recycled cards in stages. Never leave a previous
+      // video's warning attached while this card's identity is ambiguous.
+      clearCard(card,states.get(card)); states.delete(card); return;
+    }
     const id = idOf(card);
     let state = states.get(card);
     if (!state || state.id !== id) {
