@@ -79,14 +79,25 @@
     const host = document.createElement('div'); host.dataset.sloplatchUi = 'true'; host.className = 'sloplatch-panel';
     const shadow = host.attachShadow({mode:'open'});
     const style = document.createElement('style');
-    style.textContent = ':host{display:block;font:13px/1.55 "Segoe UI",system-ui,sans-serif;color:#f5f6ff;background:#101326;border:1px solid #3b4061;border-left:3px solid #acb7ff;border-radius:10px;padding:18px;box-sizing:border-box}strong{display:block;color:#acb7ff;font-size:11px;letter-spacing:.08em;text-transform:uppercase}p{margin:9px 0 14px;color:#d7dcef}button{font:600 12px "Segoe UI",system-ui;border:1px solid #4d5378;background:transparent;color:#f3f4ff;border-radius:7px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;transition:background .15s}button:first-of-type{background:#acb7ff;border-color:#acb7ff;color:#141839}button:hover{background:#2c3054}button:first-of-type:hover{background:#c9d0ff}button:focus-visible{outline:2px solid #d7deff;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none}}';
+    style.textContent = ':host{display:block;font:13px/1.55 "Segoe UI",system-ui,sans-serif;color:#fff6f8;background:#110a0d;border:1px solid #59303c;border-left:3px solid #ff8395;border-radius:10px;padding:18px;box-sizing:border-box}strong{display:block;color:#ff8395;font-size:11px;letter-spacing:.08em;text-transform:uppercase}p{margin:9px 0 14px;color:#f2e0e5}button{font:600 12px "Segoe UI",system-ui;border:1px solid #59303c;background:transparent;color:#fff7f6;border-radius:7px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;transition:background .15s}button:first-of-type{background:#ff8395;border-color:#ff8395;color:#300711}button:hover{background:#501625}button:first-of-type:hover{background:#FFDCE2}button:focus-visible{outline:2px solid #FFDCE2;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none}}';
     const title = document.createElement('strong'); title.textContent = 'Now Original';
     const p = document.createElement('p'); p.textContent = reason === 'Your channel block rule'
       ? 'Blocked channel'
       : reason === artworkReason ? 'Possibly AI-generated thumbnail. The video itself is unverified.'
       : watch ? 'YouTube labels this as AI content. Watch anyway?' : 'AI-detected content';
     const body = document.createElement('div'); body.className = 'message';
-    if (watch) style.textContent += '.message{max-width:460px;text-align:center;margin:auto;padding:28px 18px}strong{font-size:11px;letter-spacing:.16em}p{font-size:clamp(18px,3vw,28px);font-weight:500;letter-spacing:-.5px;line-height:1.3;margin:22px 0}button{padding:12px 18px;font-size:13px}';
+    if (watch) style.textContent += `
+      .message{position:relative;max-width:460px;text-align:center;margin:auto;padding:28px 18px}
+      strong{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+      p{font-size:clamp(18px,3vw,28px);font-weight:500;letter-spacing:-.5px;line-height:1.3;margin:22px 0}
+      button{padding:12px 18px;font-size:14px}
+      :host([data-watch-cover])::before{
+        content:"";position:absolute;inset:auto 0 0;height:24%;pointer-events:none;
+        background:radial-gradient(ellipse 115% 370% at 72% 418%,
+          #070406 78%,#300b16 90%,#822739 97%,#bd3a52 99%,#ffdce2 100%,
+          #bd3a52 101%,#601b29 105%,transparent 113%);
+        mask-image:linear-gradient(transparent,#000 42%);
+      }`;
     shadow.append(style,body);
     body.append(title,p,button(watch ? 'Watch anyway' : 'Show this video', () => {
       if (watch) watchRevealed = true;
@@ -225,8 +236,8 @@
     const cover = settings.mode === 'cover';
     watchHost.toggleAttribute('data-watch-cover', cover);
     watchHost.style.cssText = cover
-      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#101326!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
-      : 'position:relative;z-index:1000;background:#101326!important;padding:20px!important;';
+      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#110a0d!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
+      : 'position:relative;z-index:1000;background:#110a0d!important;padding:20px!important;';
     if (settings.mode === 'cover') root.querySelector('video')?.pause();
   }
   function scan() {

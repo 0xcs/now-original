@@ -37,26 +37,6 @@
     const light=!document.body.classList.contains('light');
     localStorage.setItem('theme',light?'light':'dark');setTheme(light);
   };
-  // Original fine-line field. Draw once, avoiding an idle animation loop.
-  const ctx=document.getElementById('waves').getContext('2d');
-  ctx.scale(2,2);
-  const ink=ctx.createLinearGradient(0,0,380,0);
-  for(const [at,color] of [[0,'#86aeff'],[.15,'#e7abff'],[.35,'#957bff36'],[.58,'#466dff30'],[.83,'#8ab6ff'],[1,'#ff9eba']]) ink.addColorStop(at,color);
-  ctx.strokeStyle=ink;ctx.lineWidth=.62;
-  for(let i=0;i<44;i++){
-    const t=i/43;
-    ctx.beginPath();ctx.globalAlpha=.13+.35*t*t;
-    ctx.moveTo(-5,4+88*t);
-    ctx.bezierCurveTo(60,100-59*t,100,17+89*t,188,95+30*t);
-    ctx.bezierCurveTo(292,178-90*t,329,-83+166*t,389,15+96*t);
-    ctx.stroke();
-  }
-  ctx.fillStyle='#e7e6ff';
-  for(let i=1;i<160;i++){
-    const x=(Math.sin(i*99)+1)*190;
-    ctx.globalAlpha=.06+.52*(i%13)/13;
-    if(x<105||x>275)ctx.fillRect(x,(i*17.7)%104,i%6?.7:1.4,1);
-  }
   for(let i=0;i<62;i++){
     const bar=document.createElement('i');
     bar.style.height=String(4+Math.abs(Math.sin(i*2.4))*(7+27*Math.sin(i*.14)**4))+'px';

@@ -5,8 +5,8 @@
 :where(*:has(> .sloplatch-art)) { position:relative; }
 .sloplatch-art {
   position:absolute; inset:0; display:grid; place-items:center; overflow:hidden;
-  background:radial-gradient(ellipse at 50% 0%,#27294f,#101326 80%);
-  color:#d7dcef; border-radius:inherit; pointer-events:none; text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,#300B16,#110a0d 80%);
+  color:#f2e0e5; border-radius:inherit; pointer-events:none; text-align:center;
   font:550 13px/1.4 "Segoe UI",system-ui,sans-serif;
 }
 .sloplatch-art img { width:100% !important; height:100% !important; object-fit:cover !important; position:absolute; inset:0; }

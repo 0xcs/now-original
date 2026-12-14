@@ -45,7 +45,7 @@ Use the [128×128 icon](../extension/icons/icon128.png) and the [440×280 small 
 
 ## Screenshots
 
-Use the [four 1280×800 PNGs](screenshots) in filename order. Run `npm run store:screenshots` to regenerate them from the extension into `dist/store-screenshots/`. The examples show optional settings enabled.
+Use the [five 1280×800 PNGs](screenshots) in filename order. Run `npm run store:screenshots` to regenerate them from the extension into `dist/store-screenshots/`. The examples show optional settings enabled. The last image shows the extension’s playback warning on an offline Shorts test page.
 
 ## Single purpose
 

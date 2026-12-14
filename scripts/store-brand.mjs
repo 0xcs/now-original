@@ -1,127 +1,69 @@
-// Render our editable vector mark at toolbar sizes and on the store's small tile.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 
-const mark = await fs.readFile('store/brand/mark.svg', 'utf8');
+// Use the same folded N as the popup. The store tile has brighter highlights.
+const mark = await fs.readFile('extension/mark.svg', 'utf8');
 const manifest = JSON.parse(await fs.readFile('extension/manifest.json', 'utf8'));
 const browser = await chromium.launch(process.env.SLOPLATCH_BROWSER
   ? {executablePath: process.env.SLOPLATCH_BROWSER}
   : {channel: 'chromium'});
 try {
   const page = await browser.newPage({offline:true});
-  await page.setContent('<style>body { margin:0 } img,canvas { position:absolute }</style><img alt=""><canvas hidden></canvas>');
-  await page.evaluate(async svg => {
-    const img = document.querySelector('img');
-    img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    await img.decode();
-  }, mark);
+  await page.setContent(`<style>body{margin:0;display:grid;height:100vh;place-items:center}</style>
+    <img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(mark)}">`);
+  await page.evaluate(() => document.querySelector('img').decode());
   for (const [key, file] of Object.entries(manifest.icons)) {
     const size = Number(key);
     const width = {16:16, 32:30, 48:44, 128:112}[size];
-    const height = Math.round(width * 14 / 37) * 2;
     await page.setViewportSize({width:size, height:size});
-    await page.evaluate(({size, width, height}) => {
-      const img = document.querySelector('img');
-      img.style.cssText = 'width:'+width+'px;height:'+height+'px;left:'+(size-width)/2+'px;top:'+(size-height)/2+'px';
-    }, {size, width, height});
+    await page.locator('img').evaluate((img, w) => img.style.width = w+'px', width);
     const png = await page.screenshot({path:'extension/'+file, omitBackground:true});
     assert.equal(png[25], 6, 'Expected RGBA icon');
   }
 
   await page.setViewportSize({width:440,height:280});
+  await page.setContent(`<style>
+    body {
+      margin:0;overflow:hidden;height:280px;
+      background:
+        radial-gradient(ellipse 354px 221px at 281px 203px,transparent 12%,#07040621 65%,#07040677 100%),
+        radial-gradient(circle at 281px 701px,
+          #070406 402px,#10070b 420px,#300b16 434px,#42121e 460px,#601b29 474px,#822739 489px,
+          #962d40 493px,#bc394f 495.5px,#ff8395 497px,#ffdce2 498.65px 501.4px,#ff8395 503px,
+          #bd3a52 506px,#bc394f 511px,#962d40 524px,#822739 536px,#601b29 557px,#42121e 590px,
+          #2b0e16 635px,#1a090e 684px,#10070b 740px,#070406 790px);
+    }
+    div{position:absolute;left:136.75px;top:48px;width:166.5px;height:126px;isolation:isolate}
+    svg{position:absolute;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 7px #300b16ba)}
+    div:before,div:after {
+      content:'';width:100px;height:30px;position:absolute;z-index:1;mix-blend-mode:screen;
+      background:radial-gradient(ellipse closest-side,#ffdce28c,#ff839528 33%,transparent 95%),
+        radial-gradient(ellipse 27px 2px,white,#ffdce255 40%,transparent);
+    }
+    div:before{top:-15px;left:2px}
+    div:after{bottom:-15px;right:3px;opacity:.46}
+  </style><div>${mark}</div>`);
   await page.evaluate(() => {
-    const canvas = document.querySelector('canvas');
-    canvas.hidden = false;
-    canvas.width = 1760;
-    canvas.height = 1120;
-    canvas.style.cssText = 'width:440px;height:280px';
-    const ctx = canvas.getContext('2d');
-    ctx.scale(4,4);
-    ctx.fillStyle = '#080922';
-    ctx.fillRect(0,0,440,280);
-    function light(x,y,r,color) {
-      const g = ctx.createRadialGradient(x,y,0,x,y,r);
-      g.addColorStop(0,color);
-      g.addColorStop(1,color.slice(0,7)+'00');
-      ctx.fillStyle = g;
-      ctx.fillRect(x-r,y-r,r*2,r*2);
+    const highlights = {
+      left: ['#780620','#da143d','#ff4c60'],
+      right: ['#ff6275','#db1238','#7b091d'],
+      fold: ['#ee2043','#ff7284','#ffe3e5','#ff909b','#fe3457']
+    };
+    for (const [id, colors] of Object.entries(highlights)) {
+      const stops = document.querySelectorAll('#'+id+' stop');
+      if (stops.length !== colors.length) throw Error('Check tile colors for '+id);
+      stops.forEach((stop,i) => stop.setAttribute('stop-color',colors[i]));
     }
-    light(16,63,202,'#5030ff96');
-    light(413,240,198,'#c639a090');
-    light(277,68,178,'#4231aec4');
-    light(148,255,113,'#4034e2c4');
-    light(54,178,115,'#628bff6b');
-
-    // The same continuous waves as the popup, split around the fold.
-    const ribbon = ctx.createLinearGradient(0,0,440,0);
-    for (const [at, color] of [[0,'#92baff'],[.34,'#9387ff'],[.64,'#837aff'],[1,'#ff9ccf']]) {
-      ribbon.addColorStop(at, color);
-    }
-    ctx.strokeStyle = ribbon;
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i=0; i<=38; i++) {
-      const t = i/38;
-      ctx.globalAlpha = .16 + .37*t;
-      ctx.lineWidth = .83;
-      ctx.beginPath();
-      ctx.moveTo(-20,32 + 163*t);
-      ctx.bezierCurveTo(89,262 - 156*t,115,306 + 50*t,243,191 + 35*t);
-      ctx.bezierCurveTo(321,118 + 68*t,365,-53 + 252*t,466,68 + 169*t);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    light(219,140,162,'#0b092de6');
-    light(181,77,72,'#8466ff85');
-    light(264,180,75,'#cc62a567');
-    const img = document.querySelector('img');
-    ctx.save();
-    ctx.translate(127.5,64);
-    ctx.shadowColor = '#050225eb';
-    ctx.shadowBlur = 64;
-    ctx.shadowOffsetY = 28;
-    ctx.filter = 'brightness(48%)';
-    ctx.drawImage(img,0,7,185,140);
-    ctx.restore();
-    ctx.translate(127.5,64);
-    // Shallow bevel beneath the three folded surfaces, only for the tile.
-    const side = ctx.createLinearGradient(0,0,185,0);
-    ['#8985ff','#2813a6','#191266','#b33984','#5b288f','#9c8aff'].forEach((c,i)=>side.addColorStop(i/5,c));
-    ctx.fillStyle = side;
-    ctx.fill(new Path2D('M0 140h40l21-84-1 10-20 81H0Z M80 0l45 90v7L80 7Z M105 140h45L185 0v7l-35 140h-45Z'));
-    ctx.filter = 'brightness(118%)';
-    ctx.drawImage(img,0,0,185,140);
-    ctx.filter = 'none';
-    ctx.strokeStyle = '#fffaffaa';
-    ctx.lineWidth = 1;
-    ctx.stroke(new Path2D('M.5 140 35.5 .5H80L150 140 M145 1h39.5L150 140H105 M0 140H40'));
-    ctx.strokeStyle = '#c3b6ff91';
-    ctx.stroke(new Path2D('M35 0 105 140 M145 0 124.5 82'));
-    // A grazing light runs along each outside edge of the fold.
-    ctx.globalCompositeOperation = 'lighter';
-    for (const [x,y,c] of [[58,0,'#b6beff'],[130,140,'#ff8ca9']]) {
-      light(x,y,75,c+'2d');
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.scale(1,.2);
-      light(0,0,43,c+'4c');
-      light(0,0,15,c+'80');
-      ctx.restore();
-    }
-    // Resolve the fine wave lines before capturing the final 1× RGB artwork.
-    const output = document.createElement('canvas');
-    output.width = 440;
-    output.height = 280;
-    const target = output.getContext('2d');
-    target.imageSmoothingQuality = 'high';
-    target.drawImage(canvas,0,0,440,280);
-    canvas.replaceWith(output);
-    img.hidden = true;
+    document.querySelectorAll('svg path').forEach(path => {
+      path.setAttribute('stroke','#fff8f5');
+      path.setAttribute('stroke-opacity','.33');
+      path.setAttribute('stroke-width','.15');
+    });
   });
   const png = await page.screenshot({path:'store/brand/promo-440x280.png'});
   assert.equal(png[25], 2, 'Expected RGB promotional tile');
-  console.log('Rendered four transparent icons and the 440×280 promotional tile.');
+  console.log('Rendered four transparent icons and the 440×280 Crimson Orbit tile.');
 } finally {
   await browser.close();
 }

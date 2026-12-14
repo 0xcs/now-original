@@ -50,7 +50,7 @@ Isolated Brave testing ran the bundled model and recording/decode/resampling/can
 
 Run `npm ci`, `npm run vendor`, `npm test`, `npm run check`. For browser integration tests: `npx playwright install chromium`, then `npm run test:browser`. Alternatively set SLOPLATCH_BROWSER to an installed Chromium-compatible executable; tests use an isolated profile. Internal legacy identifiers remain stable. Only extension/ is distributed; .research/ and development dependencies are excluded.
 
-Run `npm run store:screenshots` with the same browser setup to capture four 1280×800 PNGs of the popup in `dist/store-screenshots/`.
+Run `npm run store:brand` to export the [Crimson Orbit artwork](store/brand). Run `npm run store:screenshots` with the same browser setup to capture five 1280×800 PNGs of the popup and playback warning in `dist/store-screenshots/`.
 
 ## Free and supported by optional tips
 

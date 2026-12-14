@@ -1,6 +1,6 @@
 # Now Original artwork
 
-The folded N follows the popup logo. [mark.svg](mark.svg) is the editable source for the transparent [store icon](../../extension/icons/icon128.png), the 16, 32 and 48 pixel browser icons, and the [440×280 promotional tile](promo-440x280.png). The tile adds a bevel and the waves used in the popup. The toolbar uses the simpler mark.
+The **Crimson Orbit** theme uses a folded N and a glowing horizon. The popup loads [mark.svg](../../extension/mark.svg) directly. The same vector supplies the transparent [store icon](../../extension/icons/icon128.png), the 16, 32 and 48 pixel toolbar icons, and the [440×280 promotional tile](promo-440x280.png).
 
 After `npm ci`, run `npx playwright install chromium` or set `SLOPLATCH_BROWSER` to the path of an installed Chromium browser. Run `npm run store:brand` from the repository root to export the PNGs locally. The store icon is also packaged with the extension. The promotional tile is uploaded separately.
 

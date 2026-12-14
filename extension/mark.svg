@@ -2,21 +2,21 @@
   <title>Now Original</title>
   <defs>
     <linearGradient id="left" x1=".65" y1="0" x2=".29" y2="1">
-      <stop stop-color="#332193"/>
-      <stop offset=".38" stop-color="#4937d8"/>
-      <stop offset="1" stop-color="#7577ff"/>
+      <stop stop-color="#660c25"/>
+      <stop offset=".38" stop-color="#c1143c"/>
+      <stop offset="1" stop-color="#ff4c62"/>
     </linearGradient>
     <linearGradient id="right" x1=".78" y1="0" x2=".3" y2="1">
-      <stop stop-color="#8586ff"/>
-      <stop offset=".49" stop-color="#5749f1"/>
-      <stop offset="1" stop-color="#302084"/>
+      <stop stop-color="#ff5b70"/>
+      <stop offset=".49" stop-color="#d41038"/>
+      <stop offset="1" stop-color="#800a24"/>
     </linearGradient>
     <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="9" y1="0" x2="25" y2="28">
-      <stop stop-color="#6564ff"/>
-      <stop offset=".27" stop-color="#9385ff"/>
-      <stop offset=".51" stop-color="#dbacff"/>
-      <stop offset=".77" stop-color="#ff9fc8"/>
-      <stop offset="1" stop-color="#ff779f"/>
+      <stop stop-color="#ed244d"/>
+      <stop offset=".27" stop-color="#ff5971"/>
+      <stop offset=".51" stop-color="#ffdce2"/>
+      <stop offset=".77" stop-color="#ff8799"/>
+      <stop offset="1" stop-color="#e6143d"/>
     </linearGradient>
   </defs>
   <path fill="url(#left)" d="M0 28 7 0h8L8 28Z"/>

@@ -4,7 +4,7 @@ for(const p of ['vendor/ort.wasm.min.mjs','vendor/ort-wasm-simd-threaded.mjs','v
 import {THUMB_MODEL} from '../extension/thumb/model.js';
 import {SPEECH} from '../extension/voice/math.js';
 if(crypto.createHash('sha256').update(fs.readFileSync('extension/models/silero.onnx')).digest('hex')!==SPEECH.sha256)throw Error('Speech model hash mismatch');
-for(const file of ['vendor/geist.woff2','vendor/GEIST-LICENSE.txt','shield.svg','popup-art.js','models/SILERO-LICENSE.txt'])fs.accessSync('extension/'+file);
+for(const file of ['vendor/geist.woff2','vendor/GEIST-LICENSE.txt','mark.svg','shield.svg','popup-art.js','models/SILERO-LICENSE.txt'])fs.accessSync('extension/'+file);
 const art=fs.readFileSync('extension/models/'+THUMB_MODEL.file);
 if(crypto.createHash('sha256').update(art).digest('hex')!==THUMB_MODEL.sha256)throw Error('Thumbnail model hash mismatch');
 for(const file of ['vendor/ort.wasm.bundle.min.mjs','models/DETECTRA-LICENSE.txt','models/COMMUNITY-FORENSICS-LICENSE.txt'])fs.accessSync('extension/'+file);
