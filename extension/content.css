@@ -1,5 +1,14 @@
 .sloplatch-hidden { display: none !important; }
 .sloplatch-covered > :not([data-sloplatch-ui]) { display: none !important; }
 .sloplatch-panel { position: relative; z-index: 2; width: 100%; margin: 6px 0; }
+.sloplatch-original { visibility:hidden !important; }
+:where(*:has(> .sloplatch-art)) { position:relative; }
+.sloplatch-art {
+  position:absolute; inset:0; display:grid; place-items:center; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#27294f,#101326 80%);
+  color:#d7dcef; border-radius:inherit; pointer-events:none; text-align:center;
+  font:550 13px/1.4 "Segoe UI",system-ui,sans-serif;
+}
+.sloplatch-art img { width:100% !important; height:100% !important; object-fit:cover !important; position:absolute; inset:0; }
 
 :has(> [data-sloplatch-ui][data-watch-cover]) { position: relative !important; }

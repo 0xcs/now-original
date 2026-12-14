@@ -36,7 +36,7 @@
     <label class="row">
       <i data-icon="home"></i>
       <span>YouTube Home</span>
-      <select id="homeMode" aria-label="YouTube Home"><option value="hide">Hide completely</option><option value="cover">Cover video</option><option value="badge">Show notice</option></select>
+      <select id="homeMode" aria-label="YouTube Home"><option value="hide">Hide video</option><option value="cover">Cover video</option><option value="frame">Use video frame</option><option value="mask">Hide thumbnail</option><option value="badge">Show notice</option></select>
     </label>
     <label class="row">
       <i data-icon="play"></i>
@@ -52,7 +52,7 @@
     <label class="row extra art">
       <i data-icon="image"></i>
       <span>Filter AI thumbnails <b>Beta</b></span>
-      <select id="thumbnailMode" aria-label="Filter AI thumbnails on YouTube Home" aria-describedby="art-help"><option value="off">Off</option><option value="cover">Cover video</option><option value="hide">Hide video</option></select>
+      <select id="thumbnailMode" aria-label="Filter AI thumbnails on YouTube Home" aria-describedby="art-help"><option value="off">Off</option><option value="frame">Use video frame</option><option value="mask">Hide thumbnail</option><option value="cover">Cover video</option><option value="hide">Hide video</option></select>
       <small id="art-help">Checks Home thumbnails for AI-generated artwork on your device. It can flag human-made art by mistake.</small>
     </label>
   </section>
@@ -80,7 +80,7 @@
 <section id="preferences" hidden>
   <button id="back" data-icon="back">Back</button>
   <h2>Settings &amp; privacy</h2>
-  <p>Video page and thumbnail checks request public pages or artwork from YouTube without your account cookies. YouTube sees your IP address and the requested video IDs.</p>
+  <p>Optional checks and video frames request public pages or images from YouTube without account cookies. YouTube sees your IP address and the requested video IDs.</p>
   <h3>Video checks</h3>
   <p id="cache-count"></p>
   <button id="clear" class="secondary" data-icon="refresh">Clear cached checks</button>

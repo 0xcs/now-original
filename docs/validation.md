@@ -1,5 +1,9 @@
 # Release validation
 
+## v0.2.14 thumbnail controls
+
+A signed-out Brave Home test matched a cover using on-device artwork analysis. The extension displayed YouTube’s generated preview inside the original 366 × 206 link. The duration badge and channel avatar stayed visible. Disabling the option restored the original thumbnail. The generated frame itself contained title art, which is possible when a video uses a static background. Hide thumbnail keeps the link while suppressing both images.
+
 ## v0.2.13 popup and on-device checks
 
 The popup uses three keyboard-accessible tabs, dark and light palettes, immediate filter saves and a separate channel-rule save. Theme preference is local to the popup. The voice meter shows time, not a live signal measurement.

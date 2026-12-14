@@ -31,7 +31,8 @@ try{
   assert.equal(await page.locator('#protection').textContent(),'Protection off');
   await page.locator('#enabled').check();
   await page.selectOption('#homeMode','cover');
-  await page.selectOption('#thumbnailMode','hide');
+  await page.selectOption('#thumbnailMode','frame');
+  await snapshot('frame-option');
   await page.check('#deepCheck');
   await page.click('#theme');
   await page.click('#tab-channels');
@@ -42,7 +43,7 @@ try{
   await snapshot('channels');
   await page.reload();
   await page.locator('#deepCheck:checked').waitFor();
-  assert.equal(await page.locator('#thumbnailMode').inputValue(),'hide');
+  assert.equal(await page.locator('#thumbnailMode').inputValue(),'frame');
   assert.equal(await page.locator('#homeMode').inputValue(),'cover');
   assert.ok(await page.locator('body.light').count());
   await snapshot('light');
@@ -153,4 +154,36 @@ try{
   assert.ok(art.statuses.every(s=>['clear','suspected'].includes(s)),JSON.stringify(art));
   assert.deepEqual(art.requests,['abcdefghijk/maxresdefault','abc123def45/maxresdefault','abc123def45/sddefault'].map(path=>['https://i.ytimg.com/vi/'+path+'.jpg','omit','error']));
   console.log('Thumbnail inference passed with a generated JPEG and a simulated Home card.');
+  // A local response simulates YouTube's middle frame, followed by a missing frame.
+  const frames=[];
+  await home.route('https://i.ytimg.com/vi/*/hq2.jpg',async route=>{
+    const request=route.request();
+    frames.push({url:request.url(),cookie:request.headers().cookie,referer:request.headers().referer});
+    if(request.url().includes('abc123def45'))return route.abort();
+    return route.fulfill({contentType:'image/svg+xml',headers:{'Access-Control-Allow-Origin':'*'},body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="100%" height="100%" fill="blue"/></svg>'});
+  });
+  await home.evaluate(()=>{
+    for(const link of document.querySelectorAll('a')){
+      link.id='thumbnail'; link.style.cssText='position:relative;width:320px;height:180px;display:block';
+      link.innerHTML='<img width="320" height="180" alt="Artwork"><span>Duration</span>';
+    }
+  });
+  await background.evaluate(()=>chrome.storage.local.set({
+    settings:{...globalThis.SlopLatch.defaults,thumbnailMode:'frame'},
+    'art:abcdefghijk':{status:'suspected',revision:1,checkedAt:Date.now()},
+    'art:abc123def45':{status:'suspected',revision:1,checkedAt:Date.now()}
+  }));
+  await home.locator('.sloplatch-art img').waitFor({timeout:6000});
+  await home.getByText('Thumbnail hidden',{exact:true}).waitFor({timeout:6000});
+  assert.equal(frames.length,2);
+  assert.ok(frames.every(entry=>!entry.cookie&&!entry.referer));
+  assert.equal(await home.evaluate(()=>document.elementFromPoint(40,80).closest('a').search),'?v=abcdefghijk');
+  await background.evaluate(()=>chrome.storage.local.set({settings:{...globalThis.SlopLatch.defaults,thumbnailMode:'mask'}}));
+  await home.locator('.sloplatch-art img').waitFor({state:'detached'});
+  assert.equal(await home.getByText('Thumbnail hidden',{exact:true}).count(),2);
+  assert.equal(frames.length,2);
+  await background.evaluate(()=>chrome.storage.local.set({settings:globalThis.SlopLatch.defaults}));
+  await home.locator('.sloplatch-art').first().waitFor({state:'detached'});
+  assert.equal(await home.locator('.sloplatch-original').count(),0);
+  console.log('Frame replacement, missing-frame fallback, click-through and restoration passed.');
 }finally{await context.close();}

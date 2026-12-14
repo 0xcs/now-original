@@ -104,5 +104,6 @@
     if (!data || player?.videoDetails?.videoId !== expectedId || (currentId && currentId !== expectedId) || player?.playabilityStatus?.status !== 'OK') return {status: 'unknown', reason:'Page unavailable or unsupported'};
     return structuredEvidence(data) ? {status:'disclosed', reason:'YouTube disclosure in video metadata', metadataRevision:2} : {status:'not-detected', reason:'No disclosure found; not proof of human content'};
   }
-  globalThis.SlopLatch = {defaults, labels, normalize, videoId, channel, domEvidence, decide, ttl, fresh, freshArt, extract, structuredEvidence, parseWatch};
+  const artModes = ['cover','hide','frame','mask'];
+  globalThis.SlopLatch = {defaults, artModes, labels, normalize, videoId, channel, domEvidence, decide, ttl, fresh, freshArt, extract, structuredEvidence, parseWatch};
 })();

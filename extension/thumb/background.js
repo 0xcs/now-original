@@ -29,7 +29,7 @@ async function thumbnail(id) {
 }
 async function enabled() {
   const {settings} = await chrome.storage.local.get('settings');
-  return settings?.enabled && ['cover','hide'].includes(settings.thumbnailMode);
+  return settings?.enabled && globalThis.SlopLatch.artModes.includes(settings.thumbnailMode);
 }
 async function classify(id) {
   const bitmap = await thumbnail(id);

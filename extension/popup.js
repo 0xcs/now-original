@@ -29,12 +29,22 @@ for(const [i,tab] of tabs.entries()) {
 }
 function protection(enabled) {
   $('protection').textContent=enabled?'Protection on':'Protection off';
-  $('summary').textContent=enabled?'Blocking AI-labeled videos':'YouTube filters paused';
+  $('summary').textContent=enabled?'Filtering AI-labeled videos':'YouTube filters paused';
+}
+function explainArtwork() {
+  const help={
+    frame:'Replace suspected AI artwork with a YouTube frame. If unavailable, only the thumbnail is hidden.',
+    mask:'Hide suspected AI artwork on Home. The title and video link stay visible.',
+    cover:'Cover suspected matches with a notice. You can reveal the video at any time.',
+    hide:'Hide Home videos with suspected AI artwork. Turn this off to bring them back.'
+  };
+  $('art-help').textContent=help[$('thumbnailMode').value] || 'Checks Home thumbnails for AI-generated artwork on your device. It can flag human-made art by mistake.';
 }
 function syncControls(s) {
   for(const id of toggles) $(id).checked=s[id];
   for(const id of choices) $(id).value=s[id];
   protection(s.enabled);
+  explainArtwork();
 }
 let writes=Promise.resolve();
 function save(patch,notice) {
@@ -51,6 +61,7 @@ function save(patch,notice) {
 for(const id of [...toggles,...choices]) $(id).onchange=()=>{
   const patch={[id]:toggles.includes(id)?$(id).checked:$(id).value};
   if(id==='enabled')protection(patch.enabled);
+  if(id==='thumbnailMode')explainArtwork();
   save(patch,'Saved on device');
 };
 $('save').onclick=()=>{

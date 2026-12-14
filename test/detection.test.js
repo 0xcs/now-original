@@ -201,6 +201,50 @@ test('thumbnail prediction cannot block playback, appear on related cards or tri
  }finally{dom.window.close();}
 });
 
+test('artwork-only modes keep the link and avatar, restore original sources and survive recycling',async()=>{
+ const url='/watch?v='+id+'&list=RD'+id;
+ const {dom,w,store}=await harness(`<ytd-rich-item-renderer><a href="/@artist"><img id="avatar" src="avatar.png"></a><a id="thumbnail" href="${url}"><picture><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" srcset="hero.webp 2x"></picture><span>4:12</span></a></ytd-rich-item-renderer>`,'https://www.youtube.com/');
+ try {
+  const card=w.document.querySelector('ytd-rich-item-renderer'), image=card.querySelector('picture'), link=card.querySelector('#thumbnail');
+  const set=async patch=>{await w.chrome.storage.local.set({settings:{...store.settings,...patch}});await wait();};
+  w.intersect([{target:card,isIntersecting:true}]);
+  await w.chrome.storage.local.set({['art:'+id]:{status:'suspected',revision:1,checkedAt:Date.now()}});
+  await set({thumbnailMode:'mask'});
+  assert.equal(card.querySelector('.sloplatch-art')?.textContent,'Thumbnail hidden');
+  assert.ok(image.classList.contains('sloplatch-original'));
+  assert.equal(card.querySelector('#avatar').className,'');
+  assert.equal(card.className,'');
+  assert.equal(link.getAttribute('href'),url);
+  assert.equal(image.querySelector('img').getAttribute('srcset'),'hero.webp 2x');
+  await set({allowed:['@artist']});
+  assert.equal(card.querySelector('.sloplatch-art'),null);
+  assert.equal(image.className,'');
+  await set({allowed:[],thumbnailMode:'frame'});
+  assert.ok(card.querySelector('.sloplatch-art'));
+  link.href='/watch?v='+other;await wait();
+  assert.equal(card.querySelector('.sloplatch-art'),null);
+  assert.equal(image.className,'');
+ }finally{dom.window.close();}
+});
+
+test('Home disclosure rules take priority and image-only choices never override a blocked channel',async()=>{
+ const {dom,w,store}=await harness(`<ytd-rich-item-renderer><a href="/@artist">Artist</a><a id="thumbnail" href="/watch?v=${id}"><img src="orig.jpg"></a><badge-shape aria-label="AI: Content was made with AI"></badge-shape></ytd-rich-item-renderer>`,'https://www.youtube.com/');
+ try{
+  const card=w.document.querySelector('ytd-rich-item-renderer');
+  const set=async patch=>{await w.chrome.storage.local.set({settings:{...store.settings,...patch}});await wait();};
+  w.intersect([{target:card,isIntersecting:true}]);
+  await set({thumbnailMode:'mask'});
+  assert.ok(card.classList.contains('sloplatch-hidden'));
+  await set({homeMode:'mask'});
+  assert.ok(card.querySelector('.sloplatch-art'));
+  await set({blocked:['@artist']});
+  assert.ok(card.classList.contains('sloplatch-hidden'));
+  assert.equal(card.querySelector('.sloplatch-art'),null);
+  await set({enabled:false});
+  assert.equal(card.className,'');
+ }finally{dom.window.close();}
+});
+
 test('direct watch retains Watch anyway with default home hiding',async()=>{
  const {dom,w}=await harness(`<ytd-watch-flexy video-id="${id}"><div id="player"><div id="movie_player"><video></video></div></div><ytd-watch-metadata></ytd-watch-metadata></ytd-watch-flexy>`,`https://www.youtube.com/watch?v=${id}`);
  try {

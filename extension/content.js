@@ -105,7 +105,58 @@
     }));
     return host;
   }
-  function clearCard(card, state) { card.classList.remove('sloplatch-covered','sloplatch-hidden'); state?.panel?.remove(); if (state) state.panel = null; }
+  function clearArtwork(state) {
+    if (!state?.mask) return;
+    state.image.classList.remove('sloplatch-original');
+    state.mask.remove();
+    state.image = state.mask = null;
+  }
+  function artwork(card,id) {
+    for (const img of card.querySelectorAll('img')) {
+      const src = img.getAttribute('src') || img.getAttribute('data-thumb') || '';
+      const match = src.match(/^https?:\/\/i\d*\.ytimg\.com\/(?:vi|vi_webp)\/([\w-]{11})\//);
+      if (match && match[1] !== id) continue;
+      if (!match && !img.closest('yt-thumbnail-view-model, ytd-thumbnail, a#thumbnail, .ytThumbnailViewModelImage, .ytLockupViewModelContentImage, .shortsLockupViewModelHostThumbnail')) continue;
+      if (img.closest('yt-avatar-shape, #avatar, #channel-thumbnail, [data-sloplatch-ui]')) continue;
+      const link = img.closest('a[href]');
+      if (link && C.videoId(link.href) !== id) continue;
+      return img.closest('picture') || img;
+    }
+    return null;
+  }
+  function replaceArtwork(card,state,mode) {
+    // Leave src, srcset, links, hover previews and duration badges under YouTube's control.
+    const image = artwork(card,state.id);
+    if (image && state.image === image && state.mask?.parentElement === image.parentElement) {
+      image.classList.add('sloplatch-original');
+      return;
+    }
+    clearArtwork(state);
+    if (!image) return;
+    const mask = document.createElement('span');
+    mask.dataset.sloplatchUi = 'true';
+    mask.className = 'sloplatch-art';
+    mask.textContent = 'Thumbnail hidden';
+    state.mask = mask; state.image = image;
+    image.classList.add('sloplatch-original');
+    image.after(mask);
+    if (mode !== 'frame') return;
+    const frame = document.createElement('img');
+    frame.crossOrigin = 'anonymous';
+    frame.referrerPolicy = 'no-referrer';
+    frame.alt = 'Video preview frame';
+    frame.onload = () => {
+      if (state.mask !== mask || !mask.isConnected || frame.naturalWidth < 240) return;
+      mask.replaceChildren(frame);
+    };
+    // A missing preview, live stream or tiny placeholder leaves a neutral mask.
+    frame.src = 'https://i.ytimg.com/vi/'+state.id+'/hq2.jpg';
+  }
+  function clearCard(card, state) {
+    card.classList.remove('sloplatch-covered','sloplatch-hidden');
+    clearArtwork(state);
+    state?.panel?.remove(); if (state) state.panel = null;
+  }
   function applyCard(card) {
     const parent = card.parentElement?.closest(cards);
     if ((parent && new Set([...parent.querySelectorAll('a[href]')].map(a=>C.videoId(a.href)).filter(Boolean)).size <= 1) ||
@@ -123,15 +174,18 @@
     const live = ownEvidence(card); if (live) confirmed(id,live);
     const channels = channelsOf(card);
     const home = location.pathname === '/';
-    const checkArt = home && settings.enabled && ['cover','hide'].includes(settings.thumbnailMode) && !artworkRevealed.has(id);
+    const checkArt = home && settings.enabled && C.artModes.includes(settings.thumbnailMode) && !artworkRevealed.has(id);
     const art = cache['art:'+id];
     const suspected = checkArt && C.freshArt(art) && art.status === 'suspected';
     const reason = C.decide(settings,channels,live || cachedReason(id) || (suspected ? artworkReason : null));
-    const mode = reason === artworkReason ? settings.thumbnailMode : home ? settings.homeMode : settings.mode;
+    let mode = reason === artworkReason ? settings.thumbnailMode : home ? settings.homeMode : settings.mode;
+    // A thumbnail preference should never weaken an explicit channel block.
+    if (reason === 'Your channel block rule' && ['frame','mask'].includes(mode)) mode='hide';
+    const imageOnly = home && (mode === 'frame' || mode === 'mask');
     const signature = JSON.stringify([reason,mode,channels,revealed.has(id)]);
     if (state.signature !== signature || (state.panel && !state.panel.isConnected)) {
       clearCard(card,state); state.signature = signature;
-      if (reason && !revealed.has(id)) {
+      if (reason && !revealed.has(id) && !imageOnly) {
         if (mode === 'hide') card.classList.add('sloplatch-hidden');
         else {
           state.panel = panel(id,reason,channels); card.append(state.panel);
@@ -139,6 +193,7 @@
         }
       }
     }
+    if (imageOnly && reason && !revealed.has(id) && (visible.has(card) || state.mask)) replaceArtwork(card,state,mode);
     if (visible.has(card) && (!reason || reason === artworkReason) && !revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) {
       request(id);
       if (checkArt && !reason) void requestArt(id);
@@ -183,7 +238,7 @@
   const observer = new MutationObserver(mutations => {
     if (mutations.some(m => !(m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('[data-sloplatch-ui]'))) schedule();
   });
-  observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','href','video-id','is-active']});
+  observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','href','src','video-id','is-active']});
   document.addEventListener('yt-navigate-start',()=>{navigating=true;watchHost?.remove();watchHost=null;watchEvidence=null;});
   document.addEventListener('yt-navigate-finish',()=>{navigating=false;schedule();});
   for (const event of ['seeking','ratechange']) document.addEventListener(event, e=>{if(e.target.matches?.('video'))void chrome.runtime.sendMessage({type:'voice-interrupted'}).catch(()=>{});},true);

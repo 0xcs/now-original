@@ -10,9 +10,13 @@ Price: Free
 
 Block AI-labeled YouTube videos and Shorts with Now Original, a free, private AI video blocker.
 
-Now Original reads YouTube's own AI disclosures and lets you cover labeled videos, show a notice, or continue watching. Watch and Shorts pages show an explanation with Watch anyway and YouTube home controls. Allow favorite channels or block channels you choose.
+Choose what you see on YouTube Home. Hide AI-labeled videos, cover them with a notice, hide just the thumbnail, or swap it for a frame from the video. Opened videos and Shorts can pause with a Watch anyway option. You can also allow favorite channels or block channels you choose.
 
-Optional public-page checks look beyond thumbnail labels. An experimental, user-triggered local voice check analyzes approximately twelve seconds of tab audio on your device. Results can be cached locally for seven days or rechecked. No microphone access, audio uploads, account, telemetry or subscription. All features are free, with an optional Ko-fi support link.
+Optional thumbnail filtering checks Home artwork on your device for signs of AI generation. Choose how to handle matches separately from YouTube's labels. The image check can make mistakes and says nothing about how the video or music was made. A preview frame may still include artwork. If no preview is available, the thumbnail stays hidden.
+
+Optional page checks, thumbnail checks and video frames request public pages or images from YouTube without account cookies. YouTube sees your IP address and requested video IDs. No images or results are sent to the developer.
+
+Start an experimental voice check to analyze about twelve seconds of tab audio locally. The check looks for speech before scoring the voice. Results can be cached locally for seven days or rechecked. No microphone access, audio uploads, account, telemetry or subscription. All features are free, with an optional Ko-fi support link.
 
 Limitations: YouTube layouts and disclosures vary. Absence of a label is not proof of human authorship. Voice predictions can be wrong: the current model missed a user-provided synthetic narration example. Voice results never automatically block videos or blacklist channels. English voice analysis is experimental.
 
@@ -38,6 +42,6 @@ Support URL: https://github.com/0xcs/now-original/issues
 
 No account required. Open a publicly available AI-labeled YouTube video or Short; labels are matched from actual YouTube UI, never from a hardcoded video list. Cover mode shows a notice and pauses playback. Watch anyway resumes; YouTube home leaves the video. Test badge-only mode and allow rules separately.
 
-For voice analysis: reveal the video if blocked, play clear English speech at 1x after ads, click the extension, then Check this video's voice. Capture is transient. Recheck current segment bypasses local results. Clear local voice history deletes the cache. This experimental model is not a reliable authorship determination.
+For voice analysis, reveal the video if blocked, play clear English speech at 1x after ads and open Voice check → Check voice. Capture is transient. Recheck current audio bypasses local results. Clear voice history deletes the cache. This experimental model is not a reliable authorship determination.
 
 Complete store data-use declarations according to local website-content/audio processing and the published privacy policy; do not claim no data processing simply because no developer server exists.

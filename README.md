@@ -9,14 +9,18 @@ Some videos on YouTube Home have no AI label. To check their artwork, open **Now
 | Setting | What happens on YouTube Home |
 | --- | --- |
 | **Off** (default) | Skip thumbnail analysis. Your other filters still apply. |
+| **Use video frame** | Keep the title and link. Replace the artwork with a still from YouTube. If no frame is available, hide the image. |
+| **Hide thumbnail** | Show a neutral placeholder without requesting a replacement frame. The video stays clickable. |
 | **Cover video** | Replace a suspected match with a notice. Choose **Show this video** to reveal the card. |
 | **Hide video** | Remove suspected matches from Home without a placeholder. Switch to **Off** to restore cards hidden only by this filter. |
 
-Start with **Cover video** to review matches. The model can flag human-made art or miss generated images. A thumbnail prediction says nothing about how the video, music or narration was made. It never pauses playback.
+Choose **Use video frame** to keep videos in your feed. The frame can still contain artwork, especially on music videos with a static background. Choose **Hide thumbnail** if you want to avoid the image altogether. The model can flag human-made art or miss generated images. A thumbnail prediction says nothing about how the video, music or narration was made. It never pauses playback.
+
+YouTube disclosures use the separate **YouTube Home** setting first. Select **Use video frame** or **Hide thumbnail** there too if you want labeled videos to remain visible. Blocked channels still stay hidden in either image-only mode. Your playback setting applies when you open a video.
 
 The extension fetches artwork from YouTube without account cookies and runs [Detectra v3](https://huggingface.co/TensorFold/detectra-v1) on your device. YouTube sees the requested video ID and your IP address. No images or results go to the developer. On Mix cards, the filter checks the starting video's thumbnail. If **Check video pages** is on, Now Original looks for a YouTube disclosure first and skips image analysis when it finds one.
 
-## Try v0.2.13 in Chromium-based browsers
+## Try v0.2.14 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.
@@ -28,7 +32,7 @@ The prepared build includes three models and the runtime, about 109 MB unpacked.
 
 ## Behavior and limits
 
-Home hides detected videos by default. You can switch to a cover or notice. Opened videos pause behind a centered warning by default. **Watch anyway** lets you play that video without unhiding it when you return to Home. Channel allow rules take precedence over block rules.
+Home hides AI-labeled videos by default. You can show a cover or notice, replace the thumbnail with a video frame, or hide only the image. Opened videos pause behind a centered warning by default. **Watch anyway** lets you play that video without unhiding it when you return to Home. Channel allow rules take precedence over block rules.
 
 **Check video pages** is off by default. When enabled, Now Original checks public watch pages directly with YouTube without account cookies. It looks for the current video's AI badge or disclosure section. Checks run one at a time and follow the cards near your screen as you scroll. A temporary network or server failure gets one retry. Cards can remain visible while checks run or if YouTube withholds the label. A missing disclosure is cached for five minutes and a confirmed one for 24 hours.
 
@@ -43,6 +47,8 @@ Isolated Brave testing ran the bundled model and recording/decode/resampling/can
 ## Development
 
 Run `npm ci`, `npm run vendor`, `npm test`, `npm run check`. For browser integration tests: `npx playwright install chromium`, then `npm run test:browser`. Alternatively set SLOPLATCH_BROWSER to an installed Chromium-compatible executable; tests use an isolated profile. Internal legacy identifiers remain stable. Only extension/ is distributed; .research/ and development dependencies are excluded.
+
+Run `npm run store:screenshots` with the same browser setup to capture four 1280×800 PNGs of the popup in `dist/store-screenshots/`.
 
 ## Free and supported by optional tips
 
