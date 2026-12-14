@@ -2,6 +2,8 @@
 
 Now Original hides videos that YouTube labels as AI-generated. It also offers two optional on-device checks for AI-generated thumbnails and synthetic voices. Free and open source for Chromium-based browsers, including Chrome, Brave and Edge.
 
+[![Now Original showing Use video frame for Home and the optional AI thumbnail filter](store/screenshots/02-thumbnails.png)](store/screenshots)
+
 ## Filter AI thumbnails (beta)
 
 Some videos on YouTube Home have no AI label. To check their artwork, open **Now Original → Filters → Filter AI thumbnails**. Changes save automatically.
