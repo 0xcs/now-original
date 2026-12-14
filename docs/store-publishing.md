@@ -25,7 +25,11 @@ Repository Actions variables:
 
 ## Releasing
 
-Increase the version in extension/manifest.json, commit the release changes, and merge or push to main. Tests, browser checks, and packaging must pass before authentication and submission. Releases are serialized; existing reviews are never cancelled automatically.
+1. Match the version in `extension/manifest.json`, `package.json` and the root entries in `package-lock.json`. Keep the manifest summary in sync with [the listing](../store/listing.md).
+2. If the visuals change, run `npm run store:brand` for the icons and promotional tile and `npm run store:screenshots` for the popup and playback previews. Inspect the images in `dist/store-screenshots/` and copy the five approved PNGs into [store/screenshots](../store/screenshots) in filename order. See [artwork setup](../store/brand).
+3. For a listing change, save the draft in the Chrome Web Store Developer Dashboard **before** merging to `main`. Use the Description section of [store/listing.md](../store/listing.md), the [128 px icon](../extension/icons/icon128.png), the [small promo tile](../store/brand/promo-440x280.png) and the approved screenshots. The package supplies the title and summary. The workflow does not upload gallery images or edit the long description.
+4. Push or merge the release to `main`. The [Release workflow](../.github/workflows/release.yml) runs tests, browser checks and packaging before authenticating and submitting the package with the saved draft. Releases run one at a time. The workflow never cancels an existing review.
+5. Verify that the publish job submitted the intended version and check the dashboard’s Package page. The previous version stays public during review. A saved draft alone is not a submission.
 
 A version already published or pending review is a no-op. A different pending, staged, or rejected submission stops before upload. Resolve that submission in the Developer Dashboard and rerun Release. Failed uploads never proceed to publish, and store warnings stop submission.
 

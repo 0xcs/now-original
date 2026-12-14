@@ -1,4 +1,4 @@
-# Chrome Web Store listing draft
+# Chrome Web Store listing
 
 Name: Now Original — AI Video Blocker for YouTube
 Summary: Block AI-labeled YouTube videos and Shorts. Hide suspected AI thumbnails or swap them for video frames. Free and private.

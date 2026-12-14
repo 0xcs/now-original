@@ -1,5 +1,11 @@
 # Release validation
 
+## v0.2.15 Crimson Orbit
+
+The [five store screenshots](../store/screenshots) show Filters, thumbnail options, Voice check, Channels and the playback warning. They demonstrate optional settings and a sample warning on an offline Shorts page. See [the listing](../store/listing.md) for the matching copy and asset order.
+
+The [listing tests](../test/store-listing.test.js) compare the manifest summary with the listing, check the toolbar and store icons, and verify the PNG dimensions and color formats for all five screenshots and the small promo tile. The release changes the look of the popup and warning while retaining the v0.2.14 permissions and detection models.
+
 ## v0.2.14 thumbnail controls
 
 A signed-out Brave Home test matched a cover using on-device artwork analysis. The extension displayed YouTube’s generated preview inside the original 366 × 206 link. The duration badge and channel avatar stayed visible. Disabling the option restored the original thumbnail. The generated frame itself contained title art, which is possible when a video uses a static background. Hide thumbnail keeps the link while suppressing both images.
@@ -49,7 +55,7 @@ v0.2: 23 regression tests pass. Isolated Brave tests passed packaged WASM infere
 - Verify pause, Watch anyway, notice-only mode, disabling, and allow/block rules on each surface.
 - Verify a human-made title containing “AI” is left visible and related-video labels do not block the current player.
 - Test offline, consent, unavailable/restricted videos, 403/429 cooldown, and worker restart.
-- Check optional requests in DevTools: only YouTube watch-page HTML, no cookies/audio/third parties.
+- Check that optional network requests go only to YouTube for public watch pages, thumbnail images and preview frames, without account cookies or audio uploads.
 - Measure long-feed CPU/memory and cache pruning. Current implementation rescans known renderer selectors in throttled batches; optimize against a measured profile.
 
 ## Benchmark design
