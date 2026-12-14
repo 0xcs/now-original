@@ -22,7 +22,7 @@ YouTube disclosures use the separate **YouTube Home** setting first. Select **Us
 
 The extension fetches artwork from YouTube without account cookies and runs [Detectra v3](https://huggingface.co/TensorFold/detectra-v1) on your device. YouTube sees the requested video ID and your IP address. No images or results go to the developer. On Mix cards, the filter checks the starting video's thumbnail. If **Check video pages** is on, Now Original looks for a YouTube disclosure first and skips image analysis when it finds one.
 
-## Try v0.2.14 in Chromium-based browsers
+## Try v0.2.15 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.

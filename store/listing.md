@@ -1,26 +1,47 @@
 # Chrome Web Store listing draft
 
 Name: Now Original — AI Video Blocker for YouTube
-Summary: Block AI-labeled YouTube videos and Shorts. Free, private, with optional on-device voice analysis.
+Summary: Block AI-labeled YouTube videos and Shorts. Hide suspected AI thumbnails or swap them for video frames. Free and private.
 Category: Tools
 Language: English
 Price: Free
 
 ## Description
 
-Block AI-labeled YouTube videos and Shorts with Now Original, a free, private AI video blocker.
+Less AI slop. More of what you actually want to watch.
 
-Choose what you see on YouTube Home. Hide AI-labeled videos, cover them with a notice, hide just the thumbnail, or swap it for a frame from the video. Opened videos and Shorts can pause with a Watch anyway option. You can also allow favorite channels or block channels you choose.
+Now Original uses YouTube’s AI labels to filter your Home feed. Want to keep a video and skip the artwork? You can replace its thumbnail with a frame from the video instead.
 
-Optional thumbnail filtering checks Home artwork on your device for signs of AI generation. Choose how to handle matches separately from YouTube's labels. The image check can make mistakes and says nothing about how the video or music was made. A preview frame may still include artwork. If no preview is available, the thumbnail stays hidden.
+Take back your feed
 
-Optional page checks, thumbnail checks and video frames request public pages or images from YouTube without account cookies. YouTube sees your IP address and requested video IDs. No images or results are sent to the developer.
+• Hide AI-labeled videos on YouTube Home by default or show a notice in their place.
+• Turn on Check video pages to find labels that only appear after you open a video.
+• Pause labeled videos and Shorts when you open them. Choose Watch anyway to keep watching.
+• Always allow your favorite channels or block ones you don’t want to see.
 
-Start an experimental voice check to analyze about twelve seconds of tab audio locally. The check looks for speech before scoring the voice. Results can be cached locally for seven days or rechecked. No microphone access, audio uploads, account, telemetry or subscription. All features are free, with an optional Ko-fi support link.
+Filter AI-generated thumbnails
 
-Limitations: YouTube layouts and disclosures vary. Absence of a label is not proof of human authorship. Voice predictions can be wrong: the current model missed a user-provided synthetic narration example. Voice results never automatically block videos or blacklist channels. English voice analysis is experimental.
+Turn on Filter AI thumbnails to check artwork on YouTube Home, even when a video has no AI label. Choose what happens when the filter spots a possible match. Swap in a video frame, hide just the thumbnail, cover the video with a notice or hide the whole video.
 
-Independent project; not affiliated with YouTube or Google.
+If YouTube has no preview frame, the image stays hidden. A video with static artwork may show the same image in its preview.
+
+Check a voice on your device
+
+Start a voice check to analyze 12 seconds of English narration for signs of a synthetic voice. The check uses audio from the current tab and never accesses your microphone. Voice results never block a video or channel.
+
+Free, private and open source
+
+All features are free. Now Original has no ads, tracking, accounts or subscriptions. Thumbnail and voice checks run on your device. No images, audio or results go to the developer.
+
+Optional page checks, thumbnail checks and preview frames request public pages or images from YouTube without account cookies. YouTube sees your IP address and the requested video IDs.
+
+YouTube labels can be missing. The optional thumbnail and voice checks are experimental and can make mistakes. An AI-generated thumbnail does not tell you how the video or music was made.
+
+Now Original is an independent project with no affiliation to YouTube or Google.
+
+## Store artwork
+
+Use the [128×128 icon](../extension/icons/icon128.png) and the [440×280 small promotional tile](brand/promo-440x280.png). The summary comes from the extension manifest. Only the Description section above goes in the dashboard’s description field.
 
 ## Screenshots
 
