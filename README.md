@@ -2,6 +2,22 @@
 
 Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
 
+## Filter AI thumbnails (v0.2.13 preview)
+
+This feature is available in the [v0.2.13 preview](https://github.com/0xcs/now-original/tree/codex/thumbnail-filter#filter-ai-thumbnails-beta). The v0.2.10 build on this branch does not include it. To try it, use the preview branch, run `npm ci` and `npm run vendor`, then load its `extension` folder unpacked.
+
+Some videos on YouTube Home have no AI label. To check their artwork, open **Now Original → Filters → Filter AI thumbnails**. Changes save automatically.
+
+| Setting | What happens on YouTube Home |
+| --- | --- |
+| **Off** (default) | Skip thumbnail analysis. Your other filters still apply. |
+| **Cover video** | Replace a suspected match with a notice. Choose **Show this video** to reveal the card. |
+| **Hide video** | Remove suspected matches from Home without a placeholder. Switch to **Off** to restore cards hidden only by this filter. |
+
+Start with **Cover video** to review matches. The model can flag human-made art or miss generated images. A thumbnail prediction says nothing about how the video, music or narration was made. It never pauses playback.
+
+The extension fetches artwork from YouTube without account cookies and runs [Detectra v3](https://huggingface.co/TensorFold/detectra-v1) on your device. YouTube sees the requested video ID and your IP address. No images or results go to the developer. On Mix cards, the filter checks the starting video's thumbnail. If **Check video pages** is on, Now Original looks for a YouTube disclosure first and skips image analysis when it finds one.
+
 ## Try v0.2.10 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
