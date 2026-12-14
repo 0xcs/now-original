@@ -1,6 +1,6 @@
 /* Shared, dependency-free detection. No title/description keyword guessing. */
 (() => {
-  const defaults = {enabled: true, mode: 'cover', homeMode: 'hide', deepCheck: false, blocked: [], allowed: []};
+  const defaults = {enabled: true, mode: 'cover', homeMode: 'hide', deepCheck: false, thumbnailMode:'off', blocked: [], allowed: []};
   const labels = /^(?:AI:\s*)?(?:Content was made with AI|Made with AI|Altered or synthetic content|Sounds or visuals were altered or fully generated|AI generated or altered|Mit KI erstellt|Veränderte oder synthetische Inhalte|Creado con IA|Hecho con IA|Contenido alterado o sintético|Créé avec l’IA|Créé avec l'IA|Contenu modifié ou synthétique|Criado com IA|Conteúdo alterado ou sintético)[.!]?$/i;
   const normalize = s => String(s ?? '').replace(/\s+/g, ' ').trim();
   function videoId(href) {
@@ -24,7 +24,7 @@
   function helpLink(href) {
     try { const u = new URL(href); return u.hostname === 'support.google.com' && /^\/youtube\/answer\/15447836\/?$/.test(u.pathname); } catch { return false; }
   }
-  const badgeSelector = 'yt-badge-shape, .ytBadgeShapeText, ytd-badge-supported-renderer, ytd-video-attribute-view-model, .ytVideoAttributeViewModelHost';
+  const badgeSelector = 'badge-shape, yt-badge-shape, .ytBadgeShapeText, ytd-badge-supported-renderer, ytd-video-attribute-view-model, .ytVideoAttributeViewModelHost';
   const disclosureSelector = '.ytwHowThisWasMadeSectionViewModelHost, ytd-info-panel-content-renderer, ytd-video-attribute-view-model';
   function domEvidence(root) {
     if (!root) return null;
@@ -55,6 +55,10 @@
     return evidence || null;
   }
   function ttl(status) { return status === 'disclosed' ? 24 * 3600_000 : status === 'not-detected' ? 5 * 60_000 : 60_000; }
+  function freshArt(entry, now=Date.now()) {
+    return entry?.revision === 1 && now >= entry.checkedAt &&
+      now - entry.checkedAt < (entry.status === 'unknown' ? 10*60_000 : 6*3600_000);
+  }
   function fresh(entry, now = Date.now()) { return !!entry && (entry.reason !== 'YouTube disclosure in video metadata' || entry.metadataRevision === 2) && now >= entry.checkedAt && now - entry.checkedAt < ttl(entry.status); }
   // Extract JSON without evaluating any website JavaScript.
   function extract(html, name) {
@@ -72,8 +76,15 @@
     return null;
   }
   function structuredEvidence(data) {
-    // Only the current video's structured description. Other page branches can
-    // contain prefetched videos, recommendation entities, or UI templates.
+    // The title badge and disclosure section can ship independently. Never
+    // search the whole response, which includes other videos and UI templates.
+    const primary = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents;
+    if (Array.isArray(primary)) {
+      const badges = primary.find(item => item?.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer.badges;
+      if (Array.isArray(badges) && badges.some(badge =>
+        labels.test(normalize(badge?.metadataBadgeRenderer?.accessibilityData?.label))
+      )) return true;
+    }
     const panels = Array.isArray(data?.engagementPanels) ? data.engagementPanels : [];
     for (const panel of panels) {
       const items = panel?.engagementPanelSectionListRenderer?.content?.structuredDescriptionContentRenderer?.items;
@@ -89,8 +100,9 @@
   function parseWatch(html, expectedId) {
     const player = extract(html, 'ytInitialPlayerResponse');
     const data = extract(html, 'ytInitialData');
-    if (!data || player?.videoDetails?.videoId !== expectedId || player?.playabilityStatus?.status !== 'OK') return {status: 'unknown', reason:'Page unavailable or unsupported'};
+    const currentId = data?.currentVideoEndpoint?.watchEndpoint?.videoId;
+    if (!data || player?.videoDetails?.videoId !== expectedId || (currentId && currentId !== expectedId) || player?.playabilityStatus?.status !== 'OK') return {status: 'unknown', reason:'Page unavailable or unsupported'};
     return structuredEvidence(data) ? {status:'disclosed', reason:'YouTube disclosure in video metadata', metadataRevision:2} : {status:'not-detected', reason:'No disclosure found; not proof of human content'};
   }
-  globalThis.SlopLatch = {defaults, labels, normalize, videoId, channel, domEvidence, decide, ttl, fresh, extract, structuredEvidence, parseWatch};
+  globalThis.SlopLatch = {defaults, labels, normalize, videoId, channel, domEvidence, decide, ttl, fresh, freshArt, extract, structuredEvidence, parseWatch};
 })();

@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 await fs.mkdir('.research/browser-tests',{recursive:true});
-const context=await chromium.launchPersistentContext(path.resolve('.research/browser-tests/profile'),{
+// A fresh temporary profile prevents Brave from restoring an earlier test tab.
+const context=await chromium.launchPersistentContext('',{
   ...(process.env.SLOPLATCH_BROWSER?{executablePath:process.env.SLOPLATCH_BROWSER}:{channel:'chromium'}),headless:true,
   args:[`--disable-extensions-except=${path.resolve('extension')}`,`--load-extension=${path.resolve('extension')}`]
 });
@@ -14,8 +15,51 @@ try{
   const external=[];context.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`chrome-extension://${id}/popup.html`);
-  await page.getByRole('heading',{name:'Local voice check Experimental'}).waitFor();
-  await page.screenshot({path:'.research/browser-tests/popup.png',fullPage:true});
+  await page.locator('#version:not(:empty)').waitFor({state:'attached'});
+  await page.evaluate(()=>document.fonts.ready);
+  async function snapshot(name) {
+    const box=await page.locator('body').boundingBox();
+    assert.ok(box.width===420 && box.height<=600,JSON.stringify(box));
+    assert.equal(await page.evaluate(()=>document.body.scrollWidth),420);
+    await page.locator('body').screenshot({path:'.research/browser-tests/'+name+'.png',animations:'disabled'});
+  }
+  await snapshot('popup');
+  const thumbnail=page.getByRole('combobox',{name:'Filter AI thumbnails on YouTube Home'});
+  assert.equal(await thumbnail.inputValue(),'off');
+  assert.match(await page.locator('#art-help').innerText(),/AI-generated artwork/);
+  await page.locator('#enabled').uncheck();
+  assert.equal(await page.locator('#protection').textContent(),'Protection off');
+  await page.locator('#enabled').check();
+  await page.selectOption('#homeMode','cover');
+  await page.selectOption('#thumbnailMode','hide');
+  await page.check('#deepCheck');
+  await page.click('#theme');
+  await page.click('#tab-channels');
+  await page.fill('#allowed','@FavoriteCreator');
+  await page.fill('#blocked','@blocks');
+  await page.click('#save');
+  await page.getByText('Channel rules saved').waitFor();
+  await snapshot('channels');
+  await page.reload();
+  await page.locator('#deepCheck:checked').waitFor();
+  assert.equal(await page.locator('#thumbnailMode').inputValue(),'hide');
+  assert.equal(await page.locator('#homeMode').inputValue(),'cover');
+  assert.ok(await page.locator('body.light').count());
+  await snapshot('light');
+  await page.click('#settings');await snapshot('settings');await page.click('#back');
+  await page.click('#theme');
+  await page.click('#tab-channels');
+  assert.equal(await page.locator('#allowed').inputValue(),'@favoritecreator');
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('heading',{name:'Local voice check'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'tab-voice');
+  await page.locator('#tab-voice').blur();
+  await snapshot('voice');
+  await page.evaluate(()=>chrome.storage.session.set({voiceCheck:{status:'recording',startedAt:Date.now()-6000}}));
+  await page.locator('#voice-cancel:visible').waitFor();
+  await snapshot('recording');
+  await page.evaluate(()=>chrome.storage.session.remove('voiceCheck'));
+  await page.evaluate(()=>chrome.storage.local.remove('settings'));
   // Same packaged module worker and WASM backend as the offscreen capture path.
   const result=await page.evaluate(()=>new Promise((resolve,reject)=>{
     const worker=new Worker('voice/worker.js',{type:'module'});
@@ -31,10 +75,13 @@ try{
       if(data.type==='result'){clearTimeout(timer);worker.terminate();resolve(data.result);}
     };worker.postMessage({type:'load'});
   }));
-  assert.equal(result.windows,3);assert.equal(result.scores.length,3);assert.ok(result.scores.every(Number.isFinite));
+  assert.equal(result.windows,0);assert.equal(result.verdict,'inconclusive');assert.ok(result.speechSeconds<2);
+  await page.evaluate(result=>chrome.storage.session.set({voiceCheck:{status:'done',sampleStart:0,checkedAt:Date.now(),result}}),result);
+  await page.locator('#voice-recheck:visible').waitFor();
+  await snapshot('voice-result');
+  await page.evaluate(()=>chrome.storage.session.remove('voiceCheck'));
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log('Packaged extension popup and 3-window WASM inference passed; zero external network requests.');
-  console.log(JSON.stringify({model:result.model,windows:result.windows,finiteScores:true}));
+  console.log('Popup controls, theme, saved rules, voice progress and non-speech rejection passed offline.');
   const capture=await context.newPage();
   await capture.addInitScript(()=>{
     const t=window.voiceTest={messages:[],tracks:[]};
@@ -58,7 +105,7 @@ try{
   await capture.waitForFunction(()=>window.voiceTest.messages.some(m=>['done','error'].includes(m.status)),{},{timeout:60000});
   const captured=await capture.evaluate(()=>({messages:window.voiceTest.messages,stopped:window.voiceTest.tracks.every(t=>t.readyState==='ended')}));
   assert.equal(captured.messages.at(-1).status,'done',JSON.stringify(captured.messages));
-  assert.equal(captured.messages.at(-1).result.windows,3);assert.equal(captured.stopped,true);
+  assert.equal(captured.messages.at(-1).result.verdict,'inconclusive');assert.equal(captured.stopped,true);
   await capture.evaluate(async()=>{await window.voiceTest.audio.close();window.voiceTest.messages=[];window.voiceTest.send('voice-begin');});
   await capture.waitForFunction(()=>window.voiceTest.messages.some(m=>m.status==='recording'),{},{timeout:30000});
   await capture.evaluate(()=>window.voiceTest.send('voice-stop'));
@@ -66,4 +113,44 @@ try{
   await capture.evaluate(()=>window.voiceTest.audio.close());
   assert.deepEqual(external,[]);
   console.log('Offscreen recording, Opus decode, resampling, inference and cancellation passed with a generated tab-stream fixture (not a real tabCapture grant).');
+  // Exercise the packaged service-worker model offline. Supply a generated
+  // JPEG in place of the thumbnail and a single local fixture at the Home URL.
+  const home=await context.newPage();
+  await home.route('**/*',route=>route.request().url()==='https://www.youtube.com/'
+    ? route.fulfill({contentType:'text/html',body:'<ytd-rich-item-renderer style="display:block"><a href="/watch?v=abcdefghijk">Card</a></ytd-rich-item-renderer><ytd-rich-item-renderer style="display:block"><a href="/watch?v=abc123def45">Fallback</a></ytd-rich-item-renderer>'})
+    : route.abort());
+  const background=context.serviceWorkers()[0];
+  await background.evaluate(async()=>{
+    const canvas=new OffscreenCanvas(800,450);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='blue';ctx.fillRect(0,0,800,450);
+    const jpg=await canvas.convertToBlob({type:'image/jpeg'});
+    const original=globalThis.fetch;
+    globalThis.artTest=[];
+    globalThis.fetch=async(url,options)=>{
+      if(String(url).startsWith('chrome-extension://'))return original(url,options);
+      artTest.push([String(url),options?.credentials,options?.redirect]);
+      if(String(url).endsWith('/abc123def45/maxresdefault.jpg'))return new Response(null,{status:404});
+      return new Response(jpg);
+    };
+    await chrome.storage.local.remove('art:abcdefghijk');
+    await chrome.storage.local.set({settings:{...globalThis.SlopLatch.defaults,thumbnailMode:'cover'}});
+  });
+  await home.goto('https://www.youtube.com/');
+  await background.evaluate(async()=>{
+    const start=Date.now();
+    while(!(await chrome.storage.local.get('art:abc123def45'))['art:abc123def45']) {
+      if(Date.now()-start>30000) throw Error('Timed out waiting for thumbnail prediction: '+JSON.stringify(globalThis.artTest));
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+  });
+  const art=await background.evaluate(async()=>{
+    const keys=['art:abcdefghijk','art:abc123def45'];
+    const entries=await chrome.storage.local.get(keys);
+    await chrome.storage.local.remove(['settings',...keys]);
+    return {statuses:keys.map(k=>entries[k]?.status),requests:globalThis.artTest};
+  });
+  assert.ok(art.statuses.every(s=>['clear','suspected'].includes(s)),JSON.stringify(art));
+  assert.deepEqual(art.requests,['abcdefghijk/maxresdefault','abc123def45/maxresdefault','abc123def45/sddefault'].map(path=>['https://i.ytimg.com/vi/'+path+'.jpg','omit','error']));
+  console.log('Thumbnail inference passed with a generated JPEG and a simulated Home card.');
 }finally{await context.close();}

@@ -20,7 +20,10 @@
   const cards = 'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, yt-lockup-view-model, ytm-shorts-lockup-view-model, ytd-shorts-lockup-view-model';
   let settings = {...C.defaults}, cache = {}, timer, navigating = false;
   const states = new WeakMap(), visible = new WeakSet(), inFlight = new Set(), revealed = new Set();
-  let watchId = null, watchHost = null, watchEvidence = null;
+  const artworkRevealed = new Set();
+  const artworkReason = 'Possible AI-generated thumbnail';
+  let checkingArt = false;
+  let watchId = null, watchHost = null, watchEvidence = null, watchRevealed = false;
   const io = new IntersectionObserver(entries => {
     for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); }
     schedule();
@@ -44,14 +47,29 @@
   }
   function cachedReason(id) { const e = cache[`video:${id}`]; return C.fresh(e) && e.status === 'disclosed' ? e.reason : null; }
   function request(id) {
-    if (!settings.enabled || !settings.deepCheck || inFlight.has(id) || C.fresh(cache[`video:${id}`])) return;
+    // The worker checks one at a time. Keep at most one more waiting per tab
+    // and choose the next card from the current viewport after each result.
+    if (!settings.enabled || !settings.deepCheck || document.hidden || inFlight.size >= 2 || inFlight.has(id) || C.fresh(cache[`video:${id}`])) return;
     inFlight.add(id);
     chrome.runtime.sendMessage({type:'check',id}).then(result => {
       if (result?.status) {
         const key = `video:${id}`;
         if (!(cache[key]?.status === 'disclosed' && C.fresh(cache[key]) && result.status !== 'disclosed')) cache[key] = result;
       }
-    }).catch(()=>{ cache[`video:${id}`] = {status:'unknown',checkedAt:Date.now()}; }).finally(()=>{inFlight.delete(id); schedule();});
+    }).catch(()=>{ if (!cachedReason(id)) cache[`video:${id}`] = {status:'unknown',checkedAt:Date.now()}; }).finally(()=>{inFlight.delete(id); schedule();});
+  }
+  async function requestArt(id) {
+    if (checkingArt || document.hidden || navigating || C.freshArt(cache['art:'+id])) return;
+    // When enabled, give the more reliable public disclosure priority.
+    if (settings.deepCheck && !C.fresh(cache['video:'+id])) return;
+    checkingArt = true;
+    let result;
+    try {
+      result = await chrome.runtime.sendMessage({type:'check-art',id});
+      if (result?.status) { cache['art:'+id] = result; schedule(); }
+    } catch { /* Leave the card visible if the worker is unavailable. */ }
+    if (!result) cache['art:'+id] = {status:'unknown',checkedAt:Date.now(),revision:1};
+    setTimeout(()=>{checkingArt=false; schedule();}, result?.busy ? 1200 : 200);
   }
   function button(text, fn) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
@@ -61,15 +79,25 @@
     const host = document.createElement('div'); host.dataset.sloplatchUi = 'true'; host.className = 'sloplatch-panel';
     const shadow = host.attachShadow({mode:'open'});
     const style = document.createElement('style');
-    style.textContent = ':host{display:block;font:13px/1.55 "Segoe UI",system-ui,sans-serif;color:#eeefe5;background:#1c201a;border:1px solid #4c5641;border-left:3px solid #d4ed9a;border-radius:10px;padding:18px;box-sizing:border-box}strong{display:block;color:#d4ed9a;font-size:11px;letter-spacing:.08em;text-transform:uppercase}p{margin:9px 0 14px;color:#dadfd0}button{font:600 12px "Segoe UI",system-ui;border:1px solid #556149;background:transparent;color:#e5e9de;border-radius:7px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;transition:background .15s}button:first-of-type{background:#d4ed9a;border-color:#d4ed9a;color:#25301e}button:hover{background:#35402d}button:first-of-type:hover{background:#e0f6b0}button:focus-visible{outline:2px solid #efffc9;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none}}';
+    style.textContent = ':host{display:block;font:13px/1.55 "Segoe UI",system-ui,sans-serif;color:#f5f6ff;background:#101326;border:1px solid #3b4061;border-left:3px solid #acb7ff;border-radius:10px;padding:18px;box-sizing:border-box}strong{display:block;color:#acb7ff;font-size:11px;letter-spacing:.08em;text-transform:uppercase}p{margin:9px 0 14px;color:#d7dcef}button{font:600 12px "Segoe UI",system-ui;border:1px solid #4d5378;background:transparent;color:#f3f4ff;border-radius:7px;padding:8px 12px;margin:4px 6px 0 0;cursor:pointer;transition:background .15s}button:first-of-type{background:#acb7ff;border-color:#acb7ff;color:#141839}button:hover{background:#2c3054}button:first-of-type:hover{background:#c9d0ff}button:focus-visible{outline:2px solid #d7deff;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none}}';
     const title = document.createElement('strong'); title.textContent = 'Now Original';
     const p = document.createElement('p'); p.textContent = reason === 'Your channel block rule'
       ? 'Blocked channel'
+      : reason === artworkReason ? 'Possibly AI-generated thumbnail. The video itself is unverified.'
       : watch ? 'YouTube labels this as AI content. Watch anyway?' : 'AI-detected content';
     const body = document.createElement('div'); body.className = 'message';
     if (watch) style.textContent += '.message{max-width:460px;text-align:center;margin:auto;padding:28px 18px}strong{font-size:11px;letter-spacing:.16em}p{font-size:clamp(18px,3vw,28px);font-weight:500;letter-spacing:-.5px;line-height:1.3;margin:22px 0}button{padding:12px 18px;font-size:13px}';
     shadow.append(style,body);
-    body.append(title,p,button(watch ? 'Watch anyway' : 'Show this video', () => {revealed.add(id); host.remove(); schedule(); if (watch) { const video = (location.pathname.startsWith('/shorts/') ? shortsSurface()?.root : document.querySelector('ytd-watch-flexy'))?.querySelector('video'); void video?.play()?.catch(()=>{}); }}));
+    body.append(title,p,button(watch ? 'Watch anyway' : 'Show this video', () => {
+      if (watch) watchRevealed = true;
+      else if (reason === artworkReason) artworkRevealed.add(id);
+      else revealed.add(id);
+      host.remove(); schedule();
+      if (watch) {
+        const video = (location.pathname.startsWith('/shorts/') ? shortsSurface()?.root : document.querySelector('ytd-watch-flexy'))?.querySelector('video');
+        void video?.play()?.catch(()=>{});
+      }
+    }));
     if (watch) body.append(button('YouTube home', () => {location.href='https://www.youtube.com/';}));
     if (channelIds.length) body.append(button('Always allow channel', async () => {
       const latest = (await chrome.storage.local.get('settings')).settings || C.defaults;
@@ -94,8 +122,12 @@
     if (!id) return;
     const live = ownEvidence(card); if (live) confirmed(id,live);
     const channels = channelsOf(card);
-    const reason = C.decide(settings,channels,live || cachedReason(id));
-    const mode = location.pathname === '/' ? settings.homeMode : settings.mode;
+    const home = location.pathname === '/';
+    const checkArt = home && settings.enabled && ['cover','hide'].includes(settings.thumbnailMode) && !artworkRevealed.has(id);
+    const art = cache['art:'+id];
+    const suspected = checkArt && C.freshArt(art) && art.status === 'suspected';
+    const reason = C.decide(settings,channels,live || cachedReason(id) || (suspected ? artworkReason : null));
+    const mode = reason === artworkReason ? settings.thumbnailMode : home ? settings.homeMode : settings.mode;
     const signature = JSON.stringify([reason,mode,channels,revealed.has(id)]);
     if (state.signature !== signature || (state.panel && !state.panel.isConnected)) {
       clearCard(card,state); state.signature = signature;
@@ -107,11 +139,14 @@
         }
       }
     }
-    if (visible.has(card) && !reason && !revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) request(id);
+    if (visible.has(card) && (!reason || reason === artworkReason) && !revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) {
+      request(id);
+      if (checkArt && !reason) void requestArt(id);
+    }
   }
   function applyWatch() {
     const id = C.videoId(location.href);
-    if (id !== watchId) {watchHost?.remove();watchHost=null;watchId=id;watchEvidence=null;}
+    if (id !== watchId) {watchHost?.remove();watchHost=null;watchId=id;watchEvidence=null;watchRevealed=false;}
     if (!id || navigating) return;
     const shorts = location.pathname.startsWith('/shorts/');
     const surface = shorts ? shortsSurface() : null;
@@ -126,18 +161,22 @@
     const reason = C.decide(settings,channels,watchEvidence || cachedReason(id));
     const container = shorts ? surface.container : root.querySelector('#player-container-outer') || root.querySelector('#player');
     if (!container) return;
-    if (!reason || revealed.has(id)) {watchHost?.remove();watchHost=null;if (!revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) request(id); return;}
+    if (!reason || watchRevealed || revealed.has(id)) {
+      watchHost?.remove(); watchHost=null;
+      if (!watchRevealed && !revealed.has(id) && !channels.some(c=>settings.allowed.includes(c))) request(id);
+      return;
+    }
     if (!watchHost?.isConnected || watchHost.parentElement !== container) {watchHost?.remove();watchHost=panel(id,reason,channels,true);container.prepend(watchHost);}
     const cover = settings.mode === 'cover';
     watchHost.toggleAttribute('data-watch-cover', cover);
     watchHost.style.cssText = cover
-      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#1c201a!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
-      : 'position:relative;z-index:1000;background:#1c201a!important;padding:20px!important;';
+      ? 'position:absolute!important;inset:0;z-index:1000;margin:0;overflow:auto;background:#101326!important;padding:24px!important;box-sizing:border-box!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;'
+      : 'position:relative;z-index:1000;background:#101326!important;padding:20px!important;';
     if (settings.mode === 'cover') root.querySelector('video')?.pause();
   }
   function scan() {
     timer = null;
-    document.querySelectorAll(cards).forEach(applyCard); applyWatch();
+    applyWatch(); document.querySelectorAll(cards).forEach(applyCard);
   }
   // Fixed window throttle: a busy feed cannot postpone the scan forever.
   function schedule() { if (!timer) timer=setTimeout(scan,80); }
@@ -150,10 +189,11 @@
   for (const event of ['seeking','ratechange']) document.addEventListener(event, e=>{if(e.target.matches?.('video'))void chrome.runtime.sendMessage({type:'voice-interrupted'}).catch(()=>{});},true);
   document.addEventListener('play',()=>{applyWatch();},true);
   window.addEventListener('popstate',schedule);
+  document.addEventListener('visibilitychange',schedule);
   chrome.storage.onChanged.addListener((changes,area)=>{
     if (area !== 'local') return;
     if (changes.settings) settings={...C.defaults,...changes.settings.newValue};
-    for (const [key,value] of Object.entries(changes)) if (key.startsWith('video:')) {if (value.newValue) cache[key]=value.newValue;else delete cache[key];}
+    for (const [key,value] of Object.entries(changes)) if (/^(video|art):/.test(key)) {if (value.newValue) cache[key]=value.newValue;else delete cache[key];}
     schedule();
   });
   chrome.storage.local.get(null).then(all=>{settings={...C.defaults,...all.settings};cache=all;schedule();});

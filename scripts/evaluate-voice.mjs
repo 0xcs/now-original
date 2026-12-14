@@ -1,5 +1,5 @@
 import {chromium} from '@playwright/test';import path from 'node:path';import fs from 'node:fs/promises';
-const browser=await chromium.launchPersistentContext(path.resolve('.research/voice-evaluation-profile'),{executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',headless:true,args:[`--disable-extensions-except=${path.resolve('extension')}`,`--load-extension=${path.resolve('extension')}`,'--autoplay-policy=no-user-gesture-required']});
+const browser=await chromium.launchPersistentContext('',{executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',headless:true,args:[`--disable-extensions-except=${path.resolve('extension')}`,`--load-extension=${path.resolve('extension')}`,'--mute-audio','--autoplay-policy=no-user-gesture-required']});
 try{
 const sw=browser.serviceWorkers()[0]||await browser.waitForEvent('serviceworker');const ext=new URL(sw.url()).hostname;
 const page=await browser.newPage();await page.goto('https://www.youtube.com/watch?v=U7946HEEC4U',{waitUntil:'domcontentloaded'});

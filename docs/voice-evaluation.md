@@ -1,5 +1,11 @@
 # Voice evaluation: opening narration regression
 
+## December 14, 2026 · v0.2.13
+
+The same first ten seconds of the reported narration passed the new speech screen in all three overlapping windows. The voice model scores were 0.1008, 0.0430 and 0.1337. The reported miss remains. The speech screen improves handling of non-speech input and does not retrain or recalibrate the synthetic-voice model. The overlapping windows reuse two seconds of audio in this test only. The popup uses consecutive windows.
+
+## Earlier baseline
+
 November 30, 2026. Video: https://www.youtube.com/watch?v=U7946HEEC4U
 Title observed: Watch People Realize Their $49 Flight Was a HUGE Scam.
 

@@ -7,3 +7,21 @@ SHA256: a351401186c99be405c9570239dae219bcbffd2003c504e589e58d907aa4468e
 English synthetic-voice model; not proof of authorship or video quality.
 Runtime: ONNX Runtime Web 1.23.2, Microsoft Corporation, MIT.
 Runtime license and upstream third-party notices are in ../vendor/.
+
+The optional thumbnail filter uses Detectra v3 from TensorFold/detectra-v1.
+https://huggingface.co/TensorFold/detectra-v1/tree/2bbc31161daa46932e05ee6f96e7016ee817bbde
+The original model.onnx is distributed unchanged as detectra-v3.onnx.
+SHA256 1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b
+See DETECTRA-LICENSE.txt for the MIT notice from the Detectra contributors.
+The base model is Community Forensics ViT-S/16 by Park and Owens (CVPR 2025).
+https://huggingface.co/OwensLab/commfor-model-384
+See COMMUNITY-FORENSICS-LICENSE.txt for the base project's MIT notice.
+
+Voice checks use Silero VAD to estimate how much speech is present.
+https://github.com/snakers4/silero-vad/tree/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4
+The original silero_vad.onnx is distributed unchanged as silero.onnx.
+SHA256 f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
+See SILERO-LICENSE.txt for the Silero Team's MIT license.
+
+The popup bundles Geist Latin variable from @fontsource-variable/geist 5.2.8.
+The OFL notice is in ../vendor/GEIST-LICENSE.txt.

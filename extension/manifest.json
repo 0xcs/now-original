@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Now Original — AI Video Blocker for YouTube",
-  "version": "0.2.10",
+  "version": "0.2.13",
   "minimum_chrome_version": "116",
   "description": "Block AI-labeled YouTube videos and Shorts. Free, private, with optional on-device voice analysis.",
   "permissions": [
@@ -11,7 +11,7 @@
     "offscreen"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://www.youtube.com; worker-src 'self'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://www.youtube.com https://i.ytimg.com; worker-src 'self'"
   },
   "host_permissions": [
     "https://www.youtube.com/*"

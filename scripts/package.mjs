@@ -1,4 +1,11 @@
 import fs from 'node:fs';import crypto from 'node:crypto';import path from 'node:path';import {execFileSync} from 'node:child_process';import {MODEL} from '../extension/voice/math.js';
 const m=JSON.parse(fs.readFileSync('extension/manifest.json'));const model=fs.readFileSync('extension/models/voice-tiny.onnx');if(crypto.createHash('sha256').update(model).digest('hex')!==MODEL.sha256)throw Error('Model hash mismatch');
 for(const p of ['vendor/ort.wasm.min.mjs','vendor/ort-wasm-simd-threaded.mjs','vendor/ort-wasm-simd-threaded.wasm','vendor/ONNX-RUNTIME-LICENSE.txt','vendor/ThirdPartyNotices.txt','models/LICENSE.txt','models/NOTICE.txt',...Object.values(m.icons)])fs.accessSync('extension/'+p);
+import {THUMB_MODEL} from '../extension/thumb/model.js';
+import {SPEECH} from '../extension/voice/math.js';
+if(crypto.createHash('sha256').update(fs.readFileSync('extension/models/silero.onnx')).digest('hex')!==SPEECH.sha256)throw Error('Speech model hash mismatch');
+for(const file of ['vendor/geist.woff2','vendor/GEIST-LICENSE.txt','shield.svg','popup-art.js','models/SILERO-LICENSE.txt'])fs.accessSync('extension/'+file);
+const art=fs.readFileSync('extension/models/'+THUMB_MODEL.file);
+if(crypto.createHash('sha256').update(art).digest('hex')!==THUMB_MODEL.sha256)throw Error('Thumbnail model hash mismatch');
+for(const file of ['vendor/ort.wasm.bundle.min.mjs','models/DETECTRA-LICENSE.txt','models/COMMUNITY-FORENSICS-LICENSE.txt'])fs.accessSync('extension/'+file);
 fs.mkdirSync('dist',{recursive:true});const out=path.resolve(`dist/now-original-${m.version}.zip`);if(process.platform==='win32'){const quote=s=>"'"+s.replaceAll("'","''")+"'";execFileSync('pwsh.exe',['-NoProfile','-Command',`Compress-Archive -Path ${quote(path.resolve('extension')+'/*')} -DestinationPath ${quote(out)} -Force`]);}else{if(fs.existsSync(out))fs.unlinkSync(out);execFileSync('zip',['-q','-r',out,'.'],{cwd:'extension'});}console.log(out);

@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareWindow,syntheticScore,summarize,WINDOW_SAMPLES,MODEL} from '../extension/voice/math.js';
+import {prepareWindow,syntheticScore,summarize,WINDOW_SAMPLES,MODEL,speechCoverage} from '../extension/voice/math.js';
+test('speech screening counts only voiced frames in each four-second sample',()=>{
+  const frames=Array(125).fill(.01);
+  assert.equal(speechCoverage(frames),0);
+  frames.fill(.8,0,62);assert.ok(speechCoverage(frames)<2);
+  frames[62]=.5;assert.ok(speechCoverage(frames)>2);
+  assert.equal(speechCoverage(frames.fill(1)),4);
+  assert.throws(()=>speechCoverage(frames.fill(NaN)));
+  assert.throws(()=>speechCoverage([]));
+  assert.equal(summarize([]).verdict,'inconclusive');
+});
 test('silence and DC are inconclusive before inference',()=>{
   assert.equal(prepareWindow(new Float32Array(WINDOW_SAMPLES)),null);
   assert.equal(prepareWindow(new Float32Array(WINDOW_SAMPLES).fill(.4)),null);

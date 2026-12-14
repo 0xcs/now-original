@@ -1,13 +1,100 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Now Original</title>
-<link rel="stylesheet" href="popup.css">
-<body><header><div class="brandline"><span class="eyebrow">YOUR FEED. YOUR CALL.</span><span class="edition">NO / 01</span></div><h1>Now <em>Original.</em></h1><p>A little less artificial.</p></header>
-<main><label class="switch master"><span>Block AI-detected content<small>Uses YouTube’s AI labels</small></span><input id="enabled" type="checkbox"></label>
-<label for="homeMode">Detected videos on YouTube home</label><select id="homeMode"><option value="hide">Hide completely</option><option value="cover">Cover with a notice</option><option value="badge">Show a notice only</option></select>
-<label for="mode">Opened videos &amp; other feeds</label><select id="mode"><option value="cover">Cover cards & pause playback</option><option value="badge">Show a notice only</option></select>
-<label class="switch"><span>Check beyond the thumbnail</span><input id="deepCheck" type="checkbox"></label>
-<p class="hint">Look for AI labels on each video’s page, too. Takes a little longer and may miss labels visible only to you.</p>
-<details class="channels"><summary>Channel rules <span>Allow &amp; block</span></summary><p class="hint">One @handle or UC channel ID per line. Allow rules win.</p><label for="blocked">Block channels</label><textarea id="blocked" rows="3" placeholder="@channelhandle"></textarea><label for="allowed">Always allow</label><textarea id="allowed" rows="3" placeholder="@favoritecreator"></textarea></details>
-<button id="save">Save preferences</button><p id="status" role="status"></p><button id="clear" class="secondary">Forget cached checks</button>
-<section class="voice"><h2>Local voice check <small>Experimental</small></h2><details class="voice-info"><summary>How the voice check works</summary><p class="hint">Play clear English speech at 1× speed, then start. Captures 12 seconds of this YouTube tab’s audio, including any other sounds in that tab. No microphone, uploads, or automatic blocking. Results stay on this device for seven days. Check reuses a saved result near the current playback position; Recheck always analyzes again.</p></details><button id="voice-start">Check this video’s voice</button><button id="voice-recheck" class="secondary">Recheck current segment</button><button id="voice-cancel" class="secondary" hidden>Cancel check</button><p id="voice-status" role="status">Ready. Model bundled for offline analysis.</p><p id="voice-detail" class="hint"></p><button id="voice-forget" class="secondary" hidden>Clear local voice history</button></section>
-</main><footer><div class="footerline"><strong>Stay original.</strong><span id="version"></span></div><p>Free. Private. Yours.</p><a href="https://ko-fi.com/0xcs" target="_blank" rel="noopener noreferrer">Support the project ↗</a></footer><script src="core.js"></script><script src="popup.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Now Original</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 38 32" width="34" height="30" aria-hidden="true">
+      <defs><linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6277ff"/><stop offset=".48" stop-color="#fdd7ff"/><stop offset="1" stop-color="#f19baf"/></linearGradient></defs>
+      <path fill="currentColor" d="M0 30 7 2h8L8 30zm22 0 7-28h8l-7 28z"/>
+      <path fill="url(#fold)" d="M7 2h9l14 28h-9z"/>
+    </svg>
+    <h1>Now Original<span>.</span></h1>
+  </div>
+  <button class="icon" id="theme" data-icon="sun" aria-label="Switch to light theme"></button>
+  <button class="icon" id="settings" data-icon="gear" aria-label="Settings" aria-expanded="false" aria-controls="preferences"></button>
+</header>
+
+<section id="dashboard">
+  <label class="hero">
+    <canvas width="760" height="208" aria-hidden="true" id="waves"></canvas>
+    <img src="shield.svg" alt="" width="80" height="86">
+    <span class="hero-copy"><strong id="protection">Protection on</strong><small id="summary">Blocking AI-labeled videos</small></span>
+    <input id="enabled" type="checkbox" role="switch" aria-label="Block AI-labeled content" checked>
+  </label>
+  <nav role="tablist" aria-label="YouTube controls">
+    <button role="tab" id="tab-filters" aria-controls="filters" aria-selected="true" data-icon="sliders">Filters</button>
+    <button role="tab" id="tab-voice" aria-controls="voice" aria-selected="false" tabindex="-1" data-icon="wave">Voice check</button>
+    <button role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" tabindex="-1" data-icon="users">Channels</button>
+  </nav>
+  <section class="pane" id="filters" role="tabpanel" aria-labelledby="tab-filters">
+    <label class="row">
+      <i data-icon="home"></i>
+      <span>YouTube Home</span>
+      <select id="homeMode" aria-label="YouTube Home"><option value="hide">Hide completely</option><option value="cover">Cover video</option><option value="badge">Show notice</option></select>
+    </label>
+    <label class="row">
+      <i data-icon="play"></i>
+      <span>Videos &amp; other feeds</span>
+      <select id="mode" aria-label="Opened videos and other feeds"><option value="cover">Cover &amp; pause</option><option value="badge">Show notice</option></select>
+    </label>
+    <label class="row extra">
+      <i data-icon="search"></i>
+      <span>Check video pages</span>
+      <input id="deepCheck" type="checkbox" role="switch" aria-label="Check video pages" aria-describedby="deep-help">
+      <small id="deep-help">Find AI labels that don’t appear in the feed.</small>
+    </label>
+    <label class="row extra art">
+      <i data-icon="image"></i>
+      <span>Filter AI thumbnails <b>Beta</b></span>
+      <select id="thumbnailMode" aria-label="Filter AI thumbnails on YouTube Home" aria-describedby="art-help"><option value="off">Off</option><option value="cover">Cover video</option><option value="hide">Hide video</option></select>
+      <small id="art-help">Checks Home thumbnails for AI-generated artwork on your device. It can flag human-made art by mistake.</small>
+    </label>
+  </section>
+  <section class="pane" id="voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
+    <div class="title"><h2>Local voice check</h2><b>Experimental</b></div>
+    <div class="meter" id="meter" aria-hidden="true"><div id="bars"></div><span id="clock">12 s</span></div>
+    <strong id="voice-status" role="status">Ready to listen</strong>
+    <p id="voice-detail">Play clear English speech at normal speed. Only this tab’s audio is checked. Nothing is uploaded.</p>
+    <div class="actions">
+      <button id="voice-start" class="primary" data-icon="wave">Check voice</button>
+      <button id="voice-recheck" class="primary" data-icon="refresh" hidden>Recheck current audio</button>
+      <button id="voice-cancel" class="secondary" hidden>Cancel check</button>
+    </div>
+    <small id="voice-note">No microphone access · Audio discarded after analysis</small>
+  </section>
+  <section class="pane" id="channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+    <p>Enter one @handle, channel ID or channel URL per line. Allowed channels take priority.</p>
+    <label for="allowed" data-icon="check">Always allow</label>
+    <textarea id="allowed" rows="2" spellcheck="false" placeholder="@favoritecreator"></textarea>
+    <label for="blocked" data-icon="ban">Always block</label>
+    <textarea id="blocked" rows="2" spellcheck="false" placeholder="@channel"></textarea>
+    <button class="primary" id="save">Save channel rules</button>
+  </section>
+</section>
+<section id="preferences" hidden>
+  <button id="back" data-icon="back">Back</button>
+  <h2>Settings &amp; privacy</h2>
+  <p>Video page and thumbnail checks request public pages or artwork from YouTube without your account cookies. YouTube sees your IP address and the requested video IDs.</p>
+  <h3>Video checks</h3>
+  <p id="cache-count"></p>
+  <button id="clear" class="secondary" data-icon="refresh">Clear cached checks</button>
+  <h3>Voice history</h3>
+  <p id="voice-count"></p>
+  <button id="voice-forget" class="secondary" data-icon="trash">Clear voice history</button>
+  <small>Now Original <span id="version"></span></small>
+</section>
+<footer>
+  <span id="status" role="status" data-icon="check">Saved on device</span>
+  <a href="https://ko-fi.com/0xcs" target="_blank" rel="noopener noreferrer" data-icon="heart">Support</a>
+</footer>
+<script src="core.js"></script>
+<script src="popup-art.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

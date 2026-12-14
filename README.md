@@ -1,10 +1,8 @@
 # Now Original
 
-Free, open-source AI video blocker for YouTube on Chromium-based browsers, including Chrome, Brave and Edge. Blocks videos with YouTube AI disclosures and offers optional, experimental on-device voice analysis.
+Now Original hides videos that YouTube labels as AI-generated. It also offers two optional on-device checks for AI-generated thumbnails and synthetic voices. Free and open source for Chromium-based browsers, including Chrome, Brave and Edge.
 
-## Filter AI thumbnails (v0.2.13 preview)
-
-This feature is available in the [v0.2.13 preview](https://github.com/0xcs/now-original/tree/codex/thumbnail-filter#filter-ai-thumbnails-beta). The v0.2.10 build on this branch does not include it. To try it, use the preview branch, run `npm ci` and `npm run vendor`, then load its `extension` folder unpacked.
+## Filter AI thumbnails (beta)
 
 Some videos on YouTube Home have no AI label. To check their artwork, open **Now Original → Filters → Filter AI thumbnails**. Changes save automatically.
 
@@ -18,27 +16,29 @@ Start with **Cover video** to review matches. The model can flag human-made art 
 
 The extension fetches artwork from YouTube without account cookies and runs [Detectra v3](https://huggingface.co/TensorFold/detectra-v1) on your device. YouTube sees the requested video ID and your IP address. No images or results go to the developer. On Mix cards, the filter checks the starting video's thumbnail. If **Check video pages** is on, Now Original looks for a YouTube disclosure first and skips image analysis when it finds one.
 
-## Try v0.2.10 in Chromium-based browsers
+## Try v0.2.13 in Chromium-based browsers
 
 1. Open your browser's extensions page (`chrome://extensions` in Chrome, `brave://extensions` in Brave, or `edge://extensions` in Edge), enable Developer mode, choose **Load unpacked**, and select this repository's `extension` folder. If already loaded from that same folder, click Reload. Reload does not switch to a newer ZIP extraction; use one stable folder for updates.
 2. Reload YouTube. Temporarily disable competing AI filters during comparisons so they do not remove the evidence first.
-3. Open Now Original from the extensions menu. Disclosure filtering is automatic; public-page checks and channel rules are optional.
-4. Play clear English narration at **1× speed**, after ads. Scroll to **Local voice check** and click **Check this video's voice**.
-5. Keep the same video playing for about twelve seconds plus processing time. Close/reopen the popup to see progress or results. Cancel check stops processing; Clear local voice history removes saved results.
+3. Open Now Original from the extensions menu. Home hides videos with visible or previously detected AI labels. To catch labels that appear only on the watch page, turn on **Check video pages**. Filter changes save immediately. The Channels tab has its own **Save channel rules** button.
+4. Play clear English narration at **1× speed**, after ads. Select **Voice check** and click **Check voice**.
+5. Keep the same video playing for about twelve seconds plus processing time. Close/reopen the popup to see progress or results. Use **Cancel check** to stop or open Settings to clear local history.
 
-The prepared build includes the model and runtime, about 63 MB unpacked. Source checkouts need `npm ci` then `npm run vendor`. No model downloads occur during use.
+The prepared build includes three models and the runtime, about 109 MB unpacked. Source checkouts need `npm ci` then `npm run vendor`. No model downloads occur during use.
 
 ## Behavior and limits
 
-Watches added cards, edited text/accessibility labels, recycled video links and YouTube navigation. Hides detected videos completely on the home page by default, without replacement notices. The popup can switch home filtering to a cover or notice. Opened videos retain the centered Watch anyway control and pause by default; other feeds retain covers or notices. Exact channel allow rules take precedence over block rules. Optional anonymous public-page requests run one at a time; missing disclosures expire after five minutes and positives after 24 hours.
+Home hides detected videos by default. You can switch to a cover or notice. Opened videos pause behind a centered warning by default. **Watch anyway** lets you play that video without unhiding it when you return to Home. Channel allow rules take precedence over block rules.
 
-Voice analysis captures twelve seconds of the selected tab's audio only when requested, including other sounds in that tab. No microphone or audio uploads. A bundled English model runs locally, then capture and audio buffers are released. Voice predictions show a separate experimental warning and never automatically block videos or blacklist creators.
+**Check video pages** is off by default. When enabled, Now Original checks public watch pages directly with YouTube without account cookies. It looks for the current video's AI badge or disclosure section. Checks run one at a time and follow the cards near your screen as you scroll. A temporary network or server failure gets one retry. Cards can remain visible while checks run or if YouTube withholds the label. A missing disclosure is cached for five minutes and a confirmed one for 24 hours.
 
-No disclosure does not establish human authorship. YouTube markup/account experiments can hide evidence. Titles/comments mentioning AI are not disclosure evidence. Shorts support is experimental. The voice model can misclassify human and synthetic speech; music, processing, accents, languages and compression affect it. Energy screening is not speech detection. This checks played audio, not unseen feed videos. No competitive accuracy claim has been established.
+Voice analysis captures twelve seconds of the selected tab's audio only when requested, including other sounds in that tab. No microphone or audio uploads. Silero VAD screens each four-second window for at least two seconds of speech. The local English classifier needs two qualifying windows for a verdict. Audio buffers are released after the check. Voice predictions show a separate experimental warning and never automatically block videos or blacklist creators.
+
+No disclosure does not establish human authorship. YouTube markup/account experiments can hide evidence. Titles/comments mentioning AI are not disclosure evidence. Shorts support is experimental. The voice model can misclassify human and synthetic speech; music, processing, accents, languages and compression affect it. The on-device speech detector can also mistake music for speech. This checks played audio, not unseen feed videos. No competitive accuracy claim has been established.
 
 The reported U7946HEEC4U label remains unresolved; it was not reproduced in inspected pages. The user-confirmed delayed AICS handling of -BG4oFL-rOw is recorded separately, not independently timed. Neither example is hardcoded.
 
-35 automated tests pass. Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization and real narration need user testing. Generated signals do not measure accuracy.
+Isolated Brave testing ran the bundled model and recording/decode/resampling/cancellation pipeline with generated audio, with no external requests. Actual tabCapture authorization needs manual testing. The reported narration example remains a miss. Generated signals do not measure accuracy.
 
 ## Development
 

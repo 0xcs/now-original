@@ -1,5 +1,16 @@
 export const SAMPLE_RATE = 16000;
 export const WINDOW_SAMPLES = 64000;
+export const SPEECH = Object.freeze({
+  revision:'446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4',
+  sha256:'f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31',
+  frame:512,
+  context:64
+});
+export function speechCoverage(probabilities) {
+  if (probabilities.length !== WINDOW_SAMPLES/SPEECH.frame ||
+      !probabilities.every(p=>Number.isFinite(p) && p>=0 && p<=1)) throw Error('Invalid speech detector output.');
+  return probabilities.filter(p=>p>=0.5).length * SPEECH.frame / SAMPLE_RATE;
+}
 export const MODEL = Object.freeze({
   name: 'Tamarillo/voice-deepfake-guard-tiny-en',
   revision: 'fee436a2d9eeac932364fd7a3d46ac1709db934c',
@@ -28,7 +39,7 @@ export function syntheticScore(logits) {
 export function summarize(scores) {
   if (!scores.every(x=>Number.isFinite(x) && x>=0 && x<=1)) throw Error('Invalid model scores.');
   const positive = scores.filter(x=>x >= MODEL.threshold).length;
-  if (scores.length < 2) return {verdict:'inconclusive', text:'Not enough audible audio. Play clear speech and try again.'};
+  if (scores.length < 2) return {verdict:'inconclusive', text:'Not enough speech. Try a part with continuous narration and little background music.'};
   if (positive === scores.length) return {verdict:'possible-synthetic',text:'Possible synthetic voice — the analyzed samples agree.'};
   if (positive > 0) return {verdict:'inconclusive',text:'Mixed signals — samples disagree. Try another speech segment.'};
   return {verdict:'no-strong-signal',text:'No consistent synthetic-voice signal. This does not verify a human voice.'};
